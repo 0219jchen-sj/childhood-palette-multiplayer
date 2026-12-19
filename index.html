@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>童年調色盤多人版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --cream:#fff6df; --paper:#fffdf4; --ink:#1d2a5e; --ink-soft:#4a5480;
+    --yellow:#ffd23f; --yellow-deep:#f5b921; --purple:#7c3aed; --purple-soft:#ede7ff;
+    --pink:#ff8fab; --teal:#2a9d8f; --red:#e63946; --line:#1d2a5e;
+    --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    color:var(--ink);
+    background-color:var(--cream);
+    background-image:
+      linear-gradient(rgba(124,58,237,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,.07) 1px, transparent 1px);
+    background-size:26px 26px;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px;}
+  header.top{text-align:center;margin:6px 0 16px;}
+  .logo{display:inline-flex;align-items:center;gap:10px;}
+  .logo-dots{display:flex;gap:4px;}
+  .logo-dots i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink);display:block;}
+  h1{font-size:clamp(28px,7vw,40px);font-weight:900;letter-spacing:.04em;margin:0;line-height:1.15;}
+  .subtitle{margin:6px 0 0;color:var(--ink-soft);font-weight:700;font-size:15px;}
+  .card{
+    background:var(--paper);border:3px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:20px 18px;margin-bottom:18px;
+  }
+  h2{font-size:21px;font-weight:900;margin:0 0 6px;}
+  .hint{color:var(--ink-soft);font-weight:700;font-size:14px;line-height:1.55;margin:0 0 14px;}
+  label.field{display:block;font-weight:900;font-size:14px;margin:0 0 6px;}
+  input[type="text"]{
+    width:100%;min-height:50px;border:3px solid var(--line);border-radius:14px;
+    padding:10px 14px;font-size:17px;font-weight:700;font-family:inherit;color:var(--ink);
+    background:#fff;outline:none;
+  }
+  input[type="text"]:focus{box-shadow:3px 3px 0 var(--purple);}
+  input.code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:20px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:52px;padding:12px 20px;border:3px solid var(--line);border-radius:16px;
+    font-family:inherit;font-size:17px;font-weight:900;color:var(--ink);
+    background:#fff;cursor:pointer;box-shadow:4px 4px 0 var(--ink);
+    transition:transform .06s ease, box-shadow .06s ease;user-select:none;text-align:center;
+  }
+  .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:2px 2px 0 var(--ink);}
+  .btn-primary{background:var(--yellow);}
+  .btn-purple{background:var(--purple);color:#fff;}
+  .btn-block{width:100%;}
+  .btn-sm{min-height:44px;padding:8px 14px;font-size:15px;border-radius:13px;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row>*{flex:1 1 0;}
+  .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-soft);font-weight:900;font-size:13px;}
+  .divider::before,.divider::after{content:"";flex:1;border-top:3px dashed rgba(29,42,94,.3);}
+  .rules{margin:0;padding:0;list-style:none;display:grid;gap:9px;}
+  .rules li{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px;line-height:1.5;}
+  .rules .n{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);
+    display:grid;place-items:center;font-size:13px;font-weight:900;background:var(--purple-soft);margin-top:1px;
+  }
+  .banner{
+    border:3px solid var(--line);border-radius:16px;padding:13px 15px;font-weight:800;
+    font-size:15px;line-height:1.55;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink);display:none;
+  }
+  .banner.show{display:block;}
+  .banner.err{background:#ffe3e6;}
+  .banner.ok{background:#dcf5e9;}
+  .banner.info{background:var(--purple-soft);}
+  .room-code{
+    font-size:clamp(38px,11vw,54px);font-weight:900;letter-spacing:.28em;text-align:center;
+    margin:4px 0 2px;line-height:1.1;text-indent:.28em;
+  }
+  .invite-row{display:flex;gap:10px;margin-top:12px;}
+  .invite-row input{flex:1 1 auto;min-width:0;font-size:13px;min-height:48px;}
+  .invite-row .btn{flex:0 0 auto;}
+  .players{display:grid;gap:10px;margin:14px 0;}
+  .player{
+    display:flex;align-items:center;gap:11px;border:3px solid var(--line);border-radius:16px;
+    padding:10px 13px;background:#fff;font-weight:900;font-size:16px;
+  }
+  .avatar{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);
+    display:grid;place-items:center;color:#fff;font-size:17px;font-weight:900;
+  }
+  .player .meta{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+  .tag{
+    font-size:12px;font-weight:900;border:2px solid var(--ink);border-radius:999px;
+    padding:2px 9px;background:var(--purple-soft);white-space:nowrap;
+  }
+  .tag.host{background:var(--yellow);}
+  .tag.ready{background:#b8ecc9;}
+  .tag.wait{background:#eee;}
+  .tag.off{background:#ffd6da;}
+  .tag.done{background:#b8ecc9;}
+  .status-line{text-align:center;font-weight:900;color:var(--ink-soft);margin:10px 0 0;font-size:14px;min-height:20px;}
+  .countdown-num{
+    font-size:clamp(90px,26vw,150px);font-weight:900;text-align:center;line-height:1.05;color:var(--purple);
+    text-shadow:5px 5px 0 var(--yellow);
+  }
+  .q-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .q-badge{
+    background:var(--ink);color:#fff;font-weight:900;border-radius:999px;padding:5px 14px;font-size:14px;white-space:nowrap;
+  }
+  .timer-track{flex:1;height:20px;border:3px solid var(--line);border-radius:999px;background:#fff;overflow:hidden;}
+  .timer-fill{height:100%;background:var(--teal);width:100%;border-radius:999px;transition:width .12s linear;}
+  .timer-fill.low{background:var(--red);}
+  .timer-num{font-weight:900;font-size:20px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums;}
+  .prompt{text-align:center;font-size:clamp(19px,5.4vw,24px);font-weight:900;margin:2px 0 4px;line-height:1.4;}
+  .prompt b{color:var(--purple);}
+  .stage{
+    border:3px solid var(--line);border-radius:20px;background:
+      radial-gradient(circle at 50% 38%, #fff 0, #fdf3d8 78%);
+    padding:8px 6px 2px;margin:10px 0 14px;
+  }
+  .stage svg{display:block;width:100%;height:auto;max-height:300px;}
+  .answered-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 12px;}
+  .answered-chip{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:900;
+    border:2.5px solid var(--ink);border-radius:999px;padding:3px 11px 3px 5px;background:#fff;
+  }
+  .answered-chip .avatar{width:24px;height:24px;font-size:12px;border-width:2px;}
+  .answered-chip.done{background:#b8ecc9;}
+  .answered-chip.off{opacity:.5;}
+  .picker{display:grid;gap:12px;}
+  .sv-box{
+    position:relative;height:190px;border:3px solid var(--line);border-radius:18px;cursor:crosshair;
+    touch-action:none;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .sv-box .shade{position:absolute;inset:0;background:linear-gradient(to top,#000,transparent);}
+  .thumb{
+    position:absolute;width:30px;height:30px;border-radius:50%;border:3.5px solid #fff;
+    box-shadow:0 0 0 2.5px var(--ink), 2px 2px 0 rgba(29,42,94,.5);
+    transform:translate(-50%,-50%);pointer-events:none;
+  }
+  .hue-strip{
+    position:relative;height:40px;border:3px solid var(--line);border-radius:14px;cursor:pointer;touch-action:none;
+    background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%);
+  }
+  .hue-thumb{
+    position:absolute;top:50%;width:26px;height:34px;border-radius:9px;border:3.5px solid #fff;
+    box-shadow:0 0 0 2.5px var(--ink);transform:translate(-50%,-50%);pointer-events:none;
+  }
+  .picker.disabled{opacity:.55;pointer-events:none;}
+  .pick-row{display:flex;align-items:center;gap:12px;}
+  .swatch{
+    flex:0 0 auto;width:56px;height:56px;border-radius:16px;border:3px solid var(--line);
+    box-shadow:3px 3px 0 var(--ink);background:repeating-linear-gradient(45deg,#d9d4ef 0 8px,#c4bce6 8px 16px);
+  }
+  .pick-label{font-weight:900;font-size:14px;color:var(--ink-soft);line-height:1.45;}
+  .reveal-target{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 4px;}
+  .reveal-target .swatch{width:64px;height:64px;}
+  .reveal-target .t-name{font-size:19px;font-weight:900;line-height:1.35;}
+  .reveal-target .t-sub{color:var(--ink-soft);font-weight:800;font-size:13px;}
+  .rank-list{display:grid;gap:10px;margin:14px 0;}
+  .rank-row{
+    display:flex;align-items:center;gap:11px;border:3px solid var(--line);border-radius:16px;
+    padding:10px 13px;background:#fff;
+  }
+  .rank-row.first{background:#fff3c4;}
+  .rank-num{font-size:20px;font-weight:900;min-width:30px;text-align:center;}
+  .rank-name{font-weight:900;font-size:16px;line-height:1.3;}
+  .rank-sub{font-size:12.5px;font-weight:800;color:var(--ink-soft);}
+  .rank-score{margin-left:auto;text-align:right;}
+  .rank-score .pts{font-size:26px;font-weight:900;line-height:1;}
+  .rank-score .tot{font-size:12.5px;font-weight:800;color:var(--ink-soft);}
+  .mini-swatch{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:3px solid var(--line);}
+  .mini-swatch.none{background:repeating-linear-gradient(45deg,#e3e3e3 0 7px,#c9c9c9 7px 14px);}
+  .bonus-tag{
+    display:inline-block;background:var(--purple);color:#fff;font-size:11.5px;font-weight:900;
+    border-radius:999px;padding:1px 8px;margin-left:5px;vertical-align:2px;
+  }
+  .final-table{display:grid;gap:9px;margin:14px 0;}
+  .final-row{border:3px solid var(--line);border-radius:16px;background:#fff;padding:11px 13px;}
+  .final-row.first{background:#fff3c4;}
+  .final-head{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;}
+  .final-head .total{margin-left:auto;font-size:24px;}
+  .q-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .q-chip{
+    font-size:13px;font-weight:900;border:2px solid var(--ink);border-radius:10px;padding:2px 9px;background:var(--purple-soft);
+  }
+  .trophy{display:block;margin:2px auto 4px;}
+  .spin{
+    width:44px;height:44px;margin:14px auto;border-radius:50%;
+    border:6px solid var(--purple-soft);border-top-color:var(--purple);
+    animation:sp 0.9s linear infinite;
+  }
+  @keyframes sp{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ .spin{animation-duration:2.4s;} .btn{transition:none;} }
+  .center{text-align:center;}
+  .mt{margin-top:14px;}
+  footer.note{text-align:center;color:var(--ink-soft);font-weight:700;font-size:13px;line-height:1.6;padding:0 8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <span class="logo-dots" aria-hidden="true">
+        <i style="background:#e63946"></i><i style="background:#ffd23f"></i><i style="background:#2a9d8f"></i><i style="background:#7c3aed"></i>
+      </span>
+      <h1>童年調色盤</h1>
+    </div>
+    <p class="subtitle">憑記憶調出熟悉的顏色 · 2～6 人一起玩</p>
+  </header>
+  <div id="banner" class="banner" role="alert"></div>
+  <main id="app"></main>
+  <footer class="note">開房間後把邀請連結傳給朋友，點開就能加入。<br/>房主的頁面要保持開啟，遊戲才會繼續進行。</footer>
+</div>
+<script>
+"use strict";
+/* ============ 題庫：原創 SVG 角色，{C} 為被遮住的部位 ============ */
+var QUESTIONS = [
+ {id:"whale", name:"小鯨魚", part:"身體", target:"#2f7fd0", parts:[
+   '<path d="M52 108 C28 92 14 66 20 44 C38 56 58 64 78 66 C66 80 58 94 52 108 Z" fill="#2563a8"/>',
+   {t:['<path class="target-base" d="M42 152 C42 96 98 58 162 58 C228 58 278 96 282 140 C284 166 260 184 224 186 L98 186 C62 186 42 176 42 152 Z" fill="{C}"/>']},
+   '<ellipse cx="168" cy="170" rx="88" ry="20" fill="#eaf6ff"/>',
+   '<ellipse cx="148" cy="148" rx="26" ry="13" fill="#2563a8" transform="rotate(-24 148 148)"/>',
+   '<circle cx="228" cy="118" r="7.5" fill="#1d2a5e"/><circle cx="231" cy="115" r="2.6" fill="#fff"/>',
+   '<path d="M238 140 Q252 148 264 140" fill="none" stroke="#1d2a5e" stroke-width="4" stroke-linecap="round"/>',
+   '<circle cx="150" cy="34" r="7" fill="#a8d8f0"/><circle cx="172" cy="22" r="9" fill="#a8d8f0"/><circle cx="194" cy="34" r="7" fill="#a8d8f0"/>',
+   '<circle cx="96" cy="112" r="10" fill="#ffb7c9" opacity=".8"/>'
+ ]},
+ {id:"cat", name:"小貓", part:"毛色", target:"#f2a541", parts:[
+   {t:['<polygon class="target-base" points="92,92 78,34 132,58" fill="{C}"/>',
+       '<polygon class="target-base" points="228,92 242,34 188,58" fill="{C}"/>']},
+   '<polygon points="96,80 88,50 118,64" fill="#ffb7c9"/><polygon points="224,80 232,50 202,64" fill="#ffb7c9"/>',
+   {t:['<circle class="target-base" cx="160" cy="138" r="74" fill="{C}"/>']},
+   '<path d="M132 78 L138 98 M160 72 L160 94 M188 78 L182 98" stroke="#c97a24" stroke-width="7" stroke-linecap="round"/>',
+   '<ellipse cx="160" cy="168" rx="40" ry="28" fill="#fff3e0"/>',
+   '<circle cx="128" cy="132" r="8" fill="#1d2a5e"/><circle cx="192" cy="132" r="8" fill="#1d2a5e"/>',
+   '<circle cx="131" cy="129" r="2.8" fill="#fff"/><circle cx="195" cy="129" r="2.8" fill="#fff"/>',
+   '<polygon points="152,156 168,156 160,166" fill="#e56b8c"/>',
+   '<path d="M160 166 Q160 176 148 176 M160 166 Q160 176 172 176" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>',
+   '<path d="M84 150 L52 142 M86 166 L56 168 M236 150 L268 142 M234 166 L264 168" stroke="#1d2a5e" stroke-width="3" stroke-linecap="round"/>',
+   '<circle cx="104" cy="160" r="11" fill="#ffb7c9" opacity=".85"/><circle cx="216" cy="160" r="11" fill="#ffb7c9" opacity=".85"/>'
+ ]},
+ {id:"fox", name:"小狐狸", part:"毛色", target:"#d9552c", parts:[
+   {t:['<polygon class="target-base" points="88,96 74,22 140,56" fill="{C}"/>',
+       '<polygon class="target-base" points="232,96 246,22 180,56" fill="{C}"/>']},
+   '<polygon points="94,78 86,42 122,60" fill="#3a2e4f"/><polygon points="226,78 234,42 198,60" fill="#3a2e4f"/>',
+   {t:['<path class="target-base" d="M82 100 C82 56 118 40 160 40 C202 40 238 56 238 100 C238 146 202 190 160 206 C118 190 82 146 82 100 Z" fill="{C}"/>']},
+   '<path d="M82 108 C96 150 126 186 160 206 C194 186 224 150 238 108 C222 138 196 150 160 150 C124 150 98 138 82 108 Z" fill="#fff6ea"/>',
+   '<circle cx="124" cy="112" r="8" fill="#1d2a5e"/><circle cx="196" cy="112" r="8" fill="#1d2a5e"/>',
+   '<circle cx="127" cy="109" r="2.8" fill="#fff"/><circle cx="199" cy="109" r="2.8" fill="#fff"/>',
+   '<ellipse cx="160" cy="172" rx="15" ry="11" fill="#1d2a5e"/>',
+   '<path d="M160 183 L160 192 M160 192 Q148 200 140 194 M160 192 Q172 200 180 194" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>'
+ ]},
+ {id:"penguin", name:"企鵝", part:"圍巾", target:"#e63946", parts:[
+   '<ellipse cx="128" cy="218" rx="24" ry="10" fill="#f59e42"/><ellipse cx="192" cy="218" rx="24" ry="10" fill="#f59e42"/>',
+   '<path d="M92 118 C66 140 58 172 70 196 C86 182 94 156 96 132 Z" fill="#2b3a67"/>',
+   '<path d="M228 118 C254 140 262 172 250 196 C234 182 226 156 224 132 Z" fill="#2b3a67"/>',
+   '<ellipse cx="160" cy="128" rx="72" ry="90" fill="#2b3a67"/>',
+   '<ellipse cx="160" cy="152" rx="46" ry="62" fill="#ffffff"/>',
+   '<circle cx="134" cy="82" r="8" fill="#1d2a5e"/><circle cx="186" cy="82" r="8" fill="#1d2a5e"/>',
+   '<circle cx="137" cy="79" r="2.8" fill="#fff"/><circle cx="189" cy="79" r="2.8" fill="#fff"/>',
+   '<polygon points="146,96 174,96 160,112" fill="#f59e42"/>',
+   '<circle cx="112" cy="100" r="10" fill="#ffb7c9" opacity=".8"/><circle cx="208" cy="100" r="10" fill="#ffb7c9" opacity=".8"/>',
+   {t:['<rect class="target-base" x="94" y="116" width="132" height="27" rx="13.5" fill="{C}"/>',
+       '<rect class="target-base" x="196" y="136" width="27" height="58" rx="12" fill="{C}" transform="rotate(8 209 165)"/>']},
+   '<path d="M112 118 L112 141 M136 118 L136 141 M160 118 L160 141 M184 118 L184 141" stroke="#ffd23f" stroke-width="6"/>',
+   '<path d="M198 178 L226 182" stroke="#ffd23f" stroke-width="6"/>'
+ ]},
+ {id:"mushroom", name:"蘑菇屋", part:"屋頂", target:"#c94f6d", parts:[
+   '<ellipse cx="160" cy="222" rx="120" ry="14" fill="#9ed69a"/>',
+   '<rect x="104" y="118" width="112" height="92" rx="20" fill="#fff1d6"/>',
+   '<path d="M140 210 L140 168 C140 152 180 152 180 168 L180 210 Z" fill="#8a5a33"/>',
+   '<circle cx="170" cy="188" r="4.5" fill="#ffd23f"/>',
+   '<circle cx="122" cy="146" r="13" fill="#ffe28a" stroke="#8a5a33" stroke-width="5"/>',
+   '<circle cx="200" cy="146" r="13" fill="#ffe28a" stroke="#8a5a33" stroke-width="5"/>',
+   {t:['<path class="target-base" d="M48 128 C58 62 106 30 160 30 C214 30 262 62 272 128 C214 108 106 108 48 128 Z" fill="{C}"/>']},
+   '<circle cx="108" cy="78" r="15" fill="#fff"/><circle cx="168" cy="58" r="19" fill="#fff"/><circle cx="222" cy="86" r="13" fill="#fff"/><circle cx="140" cy="102" r="10" fill="#fff"/>',
+   '<circle cx="66" cy="208" r="7" fill="#ff8fab"/><circle cx="254" cy="204" r="7" fill="#ffd23f"/><circle cx="88" cy="220" r="6" fill="#7c3aed"/>'
+ ]},
+ {id:"balloon", name:"熱氣球", part:"氣球", target:"#7c5cbf", parts:[
+   '<ellipse cx="66" cy="196" rx="38" ry="16" fill="#ffffff"/><ellipse cx="258" cy="176" rx="42" ry="17" fill="#ffffff"/>',
+   {t:['<path class="target-base" d="M160 22 C216 22 248 62 248 104 C248 146 206 172 160 172 C114 172 72 146 72 104 C72 62 104 22 160 22 Z" fill="{C}"/>']},
+   '<path d="M118 30 C96 66 96 130 122 164 M202 30 C224 66 224 130 198 164 M160 22 L160 172" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="13"/>',
+   '<path d="M76 96 C120 112 200 112 244 96" fill="none" stroke="#ffd23f" stroke-width="10"/>',
+   '<path d="M126 166 L140 196 M194 166 L180 196" stroke="#8a5a33" stroke-width="4"/>',
+   '<rect x="132" y="194" width="56" height="36" rx="7" fill="#b07a45"/>',
+   '<path d="M132 206 L188 206 M132 218 L188 218" stroke="#8a5a33" stroke-width="4"/>'
+ ]},
+ {id:"frog", name:"小青蛙", part:"身體", target:"#58b368", parts:[
+   {t:['<ellipse class="target-base" cx="160" cy="148" rx="88" ry="64" fill="{C}"/>',
+       '<circle class="target-base" cx="114" cy="90" r="25" fill="{C}"/>',
+       '<circle class="target-base" cx="206" cy="90" r="25" fill="{C}"/>',
+       '<ellipse class="target-base" cx="86" cy="206" rx="26" ry="13" fill="{C}"/>',
+       '<ellipse class="target-base" cx="234" cy="206" rx="26" ry="13" fill="{C}"/>']},
+   '<ellipse cx="160" cy="176" rx="48" ry="34" fill="#e8f7d9"/>',
+   '<circle cx="114" cy="90" r="16" fill="#fff"/><circle cx="206" cy="90" r="16" fill="#fff"/>',
+   '<circle cx="114" cy="93" r="8" fill="#1d2a5e"/><circle cx="206" cy="93" r="8" fill="#1d2a5e"/>',
+   '<circle cx="117" cy="90" r="2.8" fill="#fff"/><circle cx="209" cy="90" r="2.8" fill="#fff"/>',
+   '<path d="M126 146 Q160 168 194 146" fill="none" stroke="#1d2a5e" stroke-width="4.5" stroke-linecap="round"/>',
+   '<circle cx="102" cy="152" r="12" fill="#ffb7c9" opacity=".85"/><circle cx="218" cy="152" r="12" fill="#ffb7c9" opacity=".85"/>',
+   '<path d="M160 34 C150 18 132 14 122 24 C134 34 150 38 160 34 C170 38 186 34 198 24 C188 14 170 18 160 34 Z" fill="#3e8e57"/>'
+ ]},
+ {id:"owl", name:"貓頭鷹", part:"肚子", target:"#f2c14e", parts:[
+   '<polygon points="96,64 82,26 126,44" fill="#6d5ba8"/><polygon points="224,64 238,26 194,44" fill="#6d5ba8"/>',
+   '<ellipse cx="160" cy="134" rx="78" ry="92" fill="#6d5ba8"/>',
+   '<ellipse cx="88" cy="150" rx="20" ry="46" fill="#57478c" transform="rotate(14 88 150)"/>',
+   '<ellipse cx="232" cy="150" rx="20" ry="46" fill="#57478c" transform="rotate(-14 232 150)"/>',
+   {t:['<ellipse class="target-base" cx="160" cy="168" rx="46" ry="54" fill="{C}"/>']},
+   '<path d="M132 146 Q146 158 160 146 Q174 158 188 146 M132 172 Q146 184 160 172 Q174 184 188 172 M138 198 Q150 208 160 198 Q170 208 182 198" fill="none" stroke="rgba(29,42,94,.35)" stroke-width="4" stroke-linecap="round"/>',
+   '<circle cx="128" cy="96" r="27" fill="#fff"/><circle cx="192" cy="96" r="27" fill="#fff"/>',
+   '<circle cx="128" cy="98" r="12" fill="#1d2a5e"/><circle cx="192" cy="98" r="12" fill="#1d2a5e"/>',
+   '<circle cx="132" cy="93" r="4" fill="#fff"/><circle cx="196" cy="93" r="4" fill="#fff"/>',
+   '<polygon points="148,118 172,118 160,134" fill="#f59e42"/>',
+   '<path d="M132 228 L132 218 M146 228 L146 218 M174 228 L174 218 M188 228 L188 218" stroke="#f59e42" stroke-width="6" stroke-linecap="round"/>'
+ ]},
+ {id:"robot", name:"小機器人", part:"身體", target:"#2a9d8f", parts:[
+   '<path d="M160 44 L160 22" stroke="#8d99b8" stroke-width="7" stroke-linecap="round"/>',
+   '<circle cx="160" cy="17" r="10" fill="#e63946"/>',
+   '<rect x="84" y="78" width="18" height="34" rx="8" fill="#8d99b8"/><rect x="218" y="78" width="18" height="34" rx="8" fill="#8d99b8"/>',
+   '<rect x="102" y="44" width="116" height="84" rx="22" fill="#dbe4f5"/>',
+   '<circle cx="136" cy="82" r="11" fill="#35c4e8"/><circle cx="184" cy="82" r="11" fill="#35c4e8"/>',
+   '<circle cx="136" cy="82" r="5" fill="#1d2a5e"/><circle cx="184" cy="82" r="5" fill="#1d2a5e"/>',
+   '<path d="M138 108 L182 108 M146 102 L146 114 M160 102 L160 114 M174 102 L174 114" stroke="#8d99b8" stroke-width="4" stroke-linecap="round"/>',
+   '<rect x="66" y="146" width="26" height="52" rx="13" fill="#8d99b8" transform="rotate(16 79 172)"/>',
+   '<rect x="228" y="146" width="26" height="52" rx="13" fill="#8d99b8" transform="rotate(-16 241 172)"/>',
+   {t:['<rect class="target-base" x="100" y="136" width="120" height="78" rx="20" fill="{C}"/>']},
+   '<rect x="126" y="152" width="68" height="34" rx="10" fill="#eaf6ff"/>',
+   '<path d="M136 176 L150 162 L162 172 L176 158 L186 168" fill="none" stroke="#e63946" stroke-width="4" stroke-linejoin="round"/>',
+   '<circle cx="140" cy="200" r="7" fill="#ffd23f"/><circle cx="160" cy="200" r="7" fill="#ff8fab"/><circle cx="180" cy="200" r="7" fill="#7c3aed"/>'
+ ]},
+ {id:"octopus", name:"小章魚", part:"身體", target:"#ef7aa5", parts:[
+   {t:['<path class="target-base" d="M78 176 L78 112 C78 60 114 34 160 34 C206 34 242 60 242 112 L242 176 C230 158 218 192 206 176 C194 158 182 192 170 176 C158 158 146 192 134 176 C122 158 110 192 98 176 C88 162 84 188 78 176 Z" fill="{C}"/>']},
+   '<circle cx="112" cy="78" r="13" fill="rgba(255,255,255,.4)"/><circle cx="204" cy="66" r="10" fill="rgba(255,255,255,.4)"/><circle cx="226" cy="104" r="8" fill="rgba(255,255,255,.4)"/>',
+   '<circle cx="128" cy="122" r="9" fill="#1d2a5e"/><circle cx="192" cy="122" r="9" fill="#1d2a5e"/>',
+   '<circle cx="131" cy="119" r="3" fill="#fff"/><circle cx="195" cy="119" r="3" fill="#fff"/>',
+   '<ellipse cx="160" cy="146" rx="11" ry="8" fill="#c24d79"/>',
+   '<circle cx="104" cy="144" r="12" fill="#ffb7c9"/><circle cx="216" cy="144" r="12" fill="#ffb7c9"/>',
+   '<path d="M70 214 Q92 202 114 214 T158 214 T202 214 T246 214" fill="none" stroke="#7cc7e8" stroke-width="6" stroke-linecap="round"/>'
+ ]},
+ {id:"turtle", name:"小烏龜", part:"殼", target:"#7a9e43", parts:[
+   '<ellipse cx="96" cy="196" rx="24" ry="14" fill="#a8c686"/><ellipse cx="216" cy="196" rx="24" ry="14" fill="#a8c686"/>',
+   '<circle cx="272" cy="138" r="30" fill="#a8c686"/>',
+   '<circle cx="282" cy="132" r="6" fill="#1d2a5e"/><circle cx="284" cy="130" r="2" fill="#fff"/>',
+   '<path d="M282 150 Q292 154 298 148" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>',
+   '<circle cx="262" cy="150" r="8" fill="#ffb7c9" opacity=".85"/>',
+   {t:['<path class="target-base" d="M48 192 C48 104 100 54 162 54 C224 54 262 104 262 192 Z" fill="{C}"/>']},
+   '<circle cx="155" cy="118" r="34" fill="rgba(255,255,255,.22)" stroke="rgba(29,42,94,.3)" stroke-width="4"/>',
+   '<circle cx="92" cy="152" r="24" fill="rgba(255,255,255,.18)" stroke="rgba(29,42,94,.3)" stroke-width="4"/>',
+   '<circle cx="218" cy="152" r="24" fill="rgba(255,255,255,.18)" stroke="rgba(29,42,94,.3)" stroke-width="4"/>',
+   '<path d="M48 192 L262 192" stroke="#5d7d31" stroke-width="9" stroke-linecap="round"/>'
+ ]},
+ {id:"icecream", name:"冰淇淋", part:"冰淇淋球", target:"#f28bb4", parts:[
+   '<polygon points="112,138 208,138 160,228" fill="#e0aa6e"/>',
+   '<path d="M124 158 L182 196 M196 158 L138 196 M138 146 L172 182 M182 146 L148 182" stroke="#b97f42" stroke-width="4"/>',
+   {t:['<circle class="target-base" cx="160" cy="96" r="60" fill="{C}"/>',
+       '<path class="target-base" d="M104 128 C118 112 132 146 146 130 C160 114 174 146 188 130 C200 117 212 132 216 128 C214 148 196 156 160 156 C124 156 106 148 104 128 Z" fill="{C}"/>']},
+   '<path d="M118 70 L132 78 M186 62 L198 72 M150 52 L162 62 M202 102 L214 108 M108 104 L120 110" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>',
+   '<path d="M132 92 L144 86 M176 86 L188 92" stroke="#2a9d8f" stroke-width="6" stroke-linecap="round"/>',
+   '<circle cx="140" cy="104" r="6" fill="#1d2a5e"/><circle cx="180" cy="104" r="6" fill="#1d2a5e"/>',
+   '<path d="M150 118 Q160 126 170 118" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>',
+   '<path d="M168 40 C176 26 190 22 198 26" fill="none" stroke="#3e8e57" stroke-width="5" stroke-linecap="round"/>',
+   '<circle cx="164" cy="44" r="14" fill="#e63946"/><circle cx="159" cy="39" r="4" fill="#ffb7c9"/>'
+ ]},
+ {id:"rocket", name:"小火箭", part:"尾翼", target:"#e4572e", parts:[
+   '<path d="M52 60 L58 76 L74 82 L58 88 L52 104 L46 88 L30 82 L46 76 Z" fill="#ffd23f"/>',
+   '<path d="M268 40 L272 52 L284 56 L272 60 L268 72 L264 60 L252 56 L264 52 Z" fill="#ffd23f"/>',
+   '<circle cx="262" cy="140" r="6" fill="#c9b8f5"/><circle cx="54" cy="168" r="7" fill="#c9b8f5"/>',
+   '<path d="M160 208 C146 188 146 168 160 152 C174 168 174 188 160 208 Z" fill="#f59e42"/>',
+   '<path d="M160 192 C152 180 152 168 160 160 C168 168 168 180 160 192 Z" fill="#ffd23f"/>',
+   {t:['<path class="target-base" d="M118 128 C92 146 78 174 82 198 C98 188 114 184 126 186 L126 140 Z" fill="{C}"/>',
+       '<path class="target-base" d="M202 128 C228 146 242 174 238 198 C222 188 206 184 194 186 L194 140 Z" fill="{C}"/>']},
+   '<path d="M160 18 C196 52 208 96 204 150 C202 172 186 186 160 186 C134 186 118 172 116 150 C112 96 124 52 160 18 Z" fill="#eef2fb"/>',
+   '<path d="M160 18 C178 36 192 58 199 82 L121 82 C128 58 142 36 160 18 Z" fill="#2b3a67"/>',
+   '<circle cx="160" cy="118" r="24" fill="#a8d8f0" stroke="#2b3a67" stroke-width="7"/>',
+   '<circle cx="151" cy="109" r="7" fill="#ffffff" opacity=".8"/>',
+   '<path d="M118 158 L202 158" stroke="#c9d4ee" stroke-width="7"/>'
+ ]},
+ {id:"bear", name:"小熊", part:"毛衣", target:"#e9b44c", parts:[
+   '<circle cx="100" cy="62" r="26" fill="#9a6a44"/><circle cx="220" cy="62" r="26" fill="#9a6a44"/>',
+   '<circle cx="100" cy="62" r="13" fill="#e8c39a"/><circle cx="220" cy="62" r="13" fill="#e8c39a"/>',
+   {t:['<path class="target-base" d="M92 226 L92 176 C92 146 122 132 160 132 C198 132 228 146 228 176 L228 226 Z" fill="{C}"/>']},
+   '<path d="M92 186 L228 186 M92 206 L228 206" stroke="#2a9d8f" stroke-width="9"/>',
+   '<ellipse cx="84" cy="192" rx="17" ry="30" fill="#9a6a44" transform="rotate(18 84 192)"/>',
+   '<ellipse cx="236" cy="192" rx="17" ry="30" fill="#9a6a44" transform="rotate(-18 236 192)"/>',
+   '<circle cx="160" cy="104" r="62" fill="#9a6a44"/>',
+   '<ellipse cx="160" cy="128" rx="30" ry="22" fill="#e8c39a"/>',
+   '<circle cx="136" cy="96" r="7.5" fill="#1d2a5e"/><circle cx="184" cy="96" r="7.5" fill="#1d2a5e"/>',
+   '<circle cx="139" cy="93" r="2.6" fill="#fff"/><circle cx="187" cy="93" r="2.6" fill="#fff"/>',
+   '<ellipse cx="160" cy="120" rx="11" ry="8" fill="#1d2a5e"/>',
+   '<path d="M160 128 L160 136 M160 136 Q150 143 142 138 M160 136 Q170 143 178 138" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>',
+   '<circle cx="116" cy="122" r="10" fill="#ffb7c9" opacity=".8"/><circle cx="204" cy="122" r="10" fill="#ffb7c9" opacity=".8"/>'
+ ]},
+ {id:"duck", name:"小鴨", part:"身體", target:"#ffd23f", parts:[
+   {t:['<polygon class="target-base" points="66,128 30,104 44,146" fill="{C}"/>',
+       '<ellipse class="target-base" cx="148" cy="156" rx="88" ry="56" fill="{C}"/>',
+       '<circle class="target-base" cx="224" cy="92" r="44" fill="{C}"/>']},
+   '<ellipse cx="140" cy="158" rx="42" ry="26" fill="rgba(245,158,66,.55)" transform="rotate(-12 140 158)"/>',
+   '<ellipse cx="268" cy="104" rx="24" ry="14" fill="#f59e42"/>',
+   '<path d="M248 104 L290 104" stroke="#d97f26" stroke-width="3.5"/>',
+   '<circle cx="232" cy="84" r="7.5" fill="#1d2a5e"/><circle cx="235" cy="81" r="2.6" fill="#fff"/>',
+   '<circle cx="210" cy="106" r="10" fill="#ffb7c9" opacity=".85"/>',
+   '<path d="M214 52 C220 38 234 34 242 40" fill="none" stroke="#f5b921" stroke-width="7" stroke-linecap="round"/>',
+   '<path d="M36 222 Q62 210 88 222 T140 222 T192 222 T244 222 T296 222" fill="none" stroke="#7cc7e8" stroke-width="7" stroke-linecap="round"/>'
+ ]},
+ {id:"snail", name:"小蝸牛", part:"殼", target:"#f2784b", parts:[
+   '<path d="M52 208 C52 182 92 172 150 172 L238 172 C268 172 282 188 282 202 C282 216 264 222 238 222 L84 222 C62 222 52 218 52 208 Z" fill="#a8d8b9"/>',
+   '<circle cx="252" cy="156" r="30" fill="#a8d8b9"/>',
+   '<path d="M240 132 L230 100 M264 132 L272 100" stroke="#a8d8b9" stroke-width="9" stroke-linecap="round"/>',
+   '<circle cx="229" cy="96" r="11" fill="#a8d8b9"/><circle cx="273" cy="96" r="11" fill="#a8d8b9"/>',
+   '<circle cx="229" cy="96" r="5" fill="#1d2a5e"/><circle cx="273" cy="96" r="5" fill="#1d2a5e"/>',
+   '<circle cx="258" cy="152" r="6" fill="#1d2a5e"/>',
+   '<path d="M258 168 Q268 174 276 168" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>',
+   '<circle cx="240" cy="168" r="8" fill="#ffb7c9" opacity=".85"/>',
+   {t:['<circle class="target-base" cx="132" cy="122" r="66" fill="{C}"/>']},
+   '<path d="M132 122 m-46 0 a46 46 0 1 1 46 46 a32 32 0 1 0 -32 -32 a19 19 0 1 1 19 19" fill="none" stroke="#ffe3d3" stroke-width="9" stroke-linecap="round"/>',
+   '<ellipse cx="160" cy="224" rx="130" ry="9" fill="#cdeac0"/>'
+ ]},
+ {id:"butterfly", name:"蝴蝶", part:"翅膀", target:"#8e6cc8", parts:[
+   {t:['<ellipse class="target-base" cx="92" cy="92" rx="58" ry="42" fill="{C}" transform="rotate(-28 92 92)"/>',
+       '<ellipse class="target-base" cx="228" cy="92" rx="58" ry="42" fill="{C}" transform="rotate(28 228 92)"/>',
+       '<ellipse class="target-base" cx="104" cy="164" rx="46" ry="34" fill="{C}" transform="rotate(24 104 164)"/>',
+       '<ellipse class="target-base" cx="216" cy="164" rx="46" ry="34" fill="{C}" transform="rotate(-24 216 164)"/>']},
+   '<circle cx="88" cy="86" r="14" fill="#ffd23f"/><circle cx="232" cy="86" r="14" fill="#ffd23f"/>',
+   '<circle cx="108" cy="162" r="10" fill="#ff8fab"/><circle cx="212" cy="162" r="10" fill="#ff8fab"/>',
+   '<ellipse cx="160" cy="138" rx="17" ry="58" fill="#2b3a67"/>',
+   '<circle cx="160" cy="72" r="20" fill="#2b3a67"/>',
+   '<path d="M150 56 C138 36 122 30 112 36 M170 56 C182 36 198 30 208 36" fill="none" stroke="#2b3a67" stroke-width="5" stroke-linecap="round"/>',
+   '<circle cx="110" cy="37" r="7" fill="#ff8fab"/><circle cx="210" cy="37" r="7" fill="#ff8fab"/>',
+   '<circle cx="153" cy="70" r="3.5" fill="#fff"/><circle cx="167" cy="70" r="3.5" fill="#fff"/>',
+   '<path d="M152 82 Q160 88 168 82" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+ ]},
+ {id:"cupcake", name:"杯子蛋糕", part:"奶油", target:"#6ec1d8", parts:[
+   '<polygon points="102,150 218,150 202,226 118,226" fill="#ff8fab"/>',
+   '<path d="M126 150 L132 226 M160 150 L160 226 M194 150 L188 226" stroke="#e56b8c" stroke-width="7"/>',
+   '<path d="M102 150 L218 150" stroke="#e56b8c" stroke-width="8" stroke-linecap="round"/>',
+   {t:['<path class="target-base" d="M88 152 C72 128 92 106 116 110 C108 86 132 66 152 76 C156 52 186 44 198 62 C222 58 238 82 226 102 C246 112 244 140 228 152 Z" fill="{C}"/>']},
+   '<path d="M116 122 L128 130 M186 96 L198 104 M146 92 L158 84 M204 130 L216 124" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>',
+   '<path d="M160 128 L172 120 M120 96 L132 90" stroke="#e63946" stroke-width="6" stroke-linecap="round"/>',
+   '<circle cx="140" cy="112" r="5.5" fill="#1d2a5e"/><circle cx="182" cy="112" r="5.5" fill="#1d2a5e"/>',
+   '<path d="M152 124 Q161 131 170 124" fill="none" stroke="#1d2a5e" stroke-width="3.5" stroke-linecap="round"/>',
+   '<path d="M168 48 C176 34 190 30 198 34" fill="none" stroke="#3e8e57" stroke-width="5" stroke-linecap="round"/>',
+   '<circle cx="164" cy="52" r="14" fill="#e63946"/><circle cx="159" cy="47" r="4" fill="#ffb7c9"/>'
+ ]}
+];
+var AVATAR_COLORS = ["#7c3aed","#e63946","#2a9d8f","#f59e42","#2f7fd0","#e56b8c"];
+</script>
+<script>
+"use strict";
+/* ============ 工具與顏色 ============ */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function hsvToRgb(h,s,v){
+  h=((h%360)+360)%360; var c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c, r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+function rgbToHex(r,g,b){
+  function p(n){ return ("0"+clamp(Math.round(n),0,255).toString(16)).slice(-2); }
+  return "#"+p(r)+p(g)+p(b);
+}
+function hexToRgb(hex){
+  var m=/^#?([0-9a-f]{6})$/i.exec(String(hex||""));
+  if(!m) return null;
+  var n=parseInt(m[1],16); return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function hsvToHex(h,s,v){ var c=hsvToRgb(h,s,v); return rgbToHex(c[0],c[1],c[2]); }
+function rgbToLab(r,g,b){
+  function f(u){ u/=255; return u<=0.04045 ? u/12.92 : Math.pow((u+0.055)/1.055,2.4); }
+  var R=f(r),G=f(g),B=f(b);
+  var X=(R*0.4124+G*0.3576+B*0.1805)/0.95047;
+  var Y=(R*0.2126+G*0.7152+B*0.0722)/1.0;
+  var Z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;
+  function g2(t){ return t>0.008856 ? Math.cbrt(t) : 7.787*t+16/116; }
+  var fx=g2(X),fy=g2(Y),fz=g2(Z);
+  return [116*fy-16, 500*(fx-fy), 200*(fy-fz)];
+}
+/* 計分：CIELAB 色差映射 0–100，偏嚴格；黑色/近黑直接 0 分 */
+function scoreColor(pickedHex, targetHex){
+  var p=hexToRgb(pickedHex), t=hexToRgb(targetHex);
+  if(!p||!t) return 0;
+  if(Math.max(p[0],p[1],p[2])<=26) return 0;
+  var lp=rgbToLab(p[0],p[1],p[2]), lt=rgbToLab(t[0],t[1],t[2]);
+  var dE=Math.sqrt(Math.pow(lp[0]-lt[0],2)+Math.pow(lp[1]-lt[1],2)+Math.pow(lp[2]-lt[2],2));
+  return clamp(Math.round(100/(1+Math.pow(dE/22,1.7))),0,100);
+}
+var svgUid=0;
+function questionById(id){ for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) return QUESTIONS[i]; return QUESTIONS[0]; }
+function renderSvg(q, colorHex, showHatch){
+  svgUid++;
+  var uid="hatch"+svgUid;
+  var out='<svg viewBox="0 0 320 240" role="img" aria-label="'+esc(q.name)+'">';
+  out+='<defs><pattern id="'+uid+'" width="11" height="11" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'
+     + '<rect width="11" height="11" fill="transparent"/><rect width="4.5" height="11" fill="rgba(29,42,94,0.38)"/></pattern></defs>';
+  q.parts.forEach(function(part){
+    if(typeof part==="string"){ out+=part; return; }
+    part.t.forEach(function(shape){
+      out+=shape.split("{C}").join(colorHex||"#cfc9e8");
+      if(showHatch){
+        var hatch=shape.split("{C}").join("url(#"+uid+")").split('class="target-base"').join('class="target-hatch"');
+        hatch=hatch.replace(/\/>\s*$/,' opacity="0.6"/>');
+        out+=hatch;
+      }
+    });
+  });
+  out+="</svg>";
+  return out;
+}
+/* ============ 全域狀態 ============ */
+var PEER_PREFIX="tongnian-palette-v1-";
+var app=$("#app"), bannerEl=$("#banner");
+var myId=null, myName="", isHost=false, solo=false, roomCode="";
+var peer=null, hostConn=null, guestConns={}; /* 房主：playerId -> conn */
+var state=null;               /* 房主廣播的公開狀態（房主本機也用同一份渲染） */
+var picker={h:205,s:0.55,v:0.85,touched:false,submitted:false};
+var pickerQIndex=-1;
+var deadlineLocal=0, phaseDurMs=0, timerInt=null;
+var lastPhaseKey="";
+var connecting=false, connectTimer=null;
+/* 房主權威資料（不直接廣播） */
+var host=null;
+function newHostData(){
+  return { players:[], questions:[], qIndex:0, answers:{}, qStartAt:0,
+           phase:"waiting", deadlineAt:0, phaseDurMs:0, results:null, timers:[] };
+}
+function showBanner(kind,msg){
+  bannerEl.className="banner show "+kind;
+  bannerEl.innerHTML=msg;
+}
+function hideBanner(){ bannerEl.className="banner"; bannerEl.innerHTML=""; }
+function clearHostTimers(){
+  if(host) host.timers.forEach(function(t){ clearTimeout(t); });
+  if(host) host.timers=[];
+}
+function hostLater(fn,ms){ var t=setTimeout(fn,ms); host.timers.push(t); return t; }
+function myPlayer(){
+  if(!state) return null;
+  for(var i=0;i<state.players.length;i++) if(state.players[i].id===myId) return state.players[i];
+  return null;
+}
+function avatarHtml(p,size){
+  var idx=state?state.players.indexOf(p):0;
+  var color=AVATAR_COLORS[Math.abs(idx)%AVATAR_COLORS.length];
+  var st=size?(' style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.45)+'px;background:'+color+'"')
+             :(' style="background:'+color+'"');
+  return '<span class="avatar"'+st+'>'+esc((p.name||"?").slice(0,1))+"</span>";
+}
+/* ============ 房主權威邏輯 ============ */
+function publicState(){
+  var now=Date.now();
+  var q=host.questions[host.qIndex];
+  var st={
+    phase:host.phase, room:roomCode, solo:solo, qIndex:host.qIndex,
+    totalQ:5, endsInMs:Math.max(0,host.deadlineAt-now), durMs:host.phaseDurMs,
+    players:host.players.map(function(p){
+      return { id:p.id, name:p.name, isHost:p.isHost, ready:!!p.ready,
+               connected:p.connected!==false, total:p.total||0,
+               scores:(p.scores||[]).slice(),
+               answered:!!host.answers[p.id], nextReady:!!p.nextReady };
+    }),
+    question:null, target:null, results:null
+  };
+  if(q && (host.phase==="question"||host.phase==="reveal")){
+    st.question={id:q.id,name:q.name,part:q.part};
+  }
+  if(host.phase==="reveal" && q){
+    st.target=q.target;
+    st.results=host.results;
+  }
+  if(host.phase==="final"){
+    st.results=host.results;
+  }
+  return st;
+}
+function broadcast(){
+  if(!isHost) return;
+  var st=publicState();
+  Object.keys(guestConns).forEach(function(pid){
+    var c=guestConns[pid];
+    if(c && c.open){ try{ c.send({type:"state",state:st}); }catch(e){} }
+  });
+  applyState(st);
+}
+function hostAddPlayer(id,name,isHostFlag){
+  var base=(name||"玩家").trim().slice(0,10)||"玩家";
+  var finalName=base, n=2;
+  while(host.players.some(function(p){return p.name===finalName;})){ finalName=base+n; n++; }
+  var p={id:id,name:finalName,isHost:!!isHostFlag,ready:false,connected:true,total:0,scores:[],nextReady:false};
+  host.players.push(p);
+  return p;
+}
+function hostStartGame(){
+  if(!isHost) return;
+  var connected=host.players.filter(function(p){return p.connected!==false;});
+  if(!solo && connected.length<2){ showBanner("err","至少要 2 位玩家才能開始，先把邀請連結傳給朋友吧。"); return; }
+  host.questions=shuffle(QUESTIONS).slice(0,5);
+  host.qIndex=0;
+  host.players.forEach(function(p){ p.total=0; p.scores=[]; p.nextReady=false; });
+  hostCountdown(3000);
+}
+function hostCountdown(ms){
+  clearHostTimers();
+  host.phase="countdown";
+  host.answers={};
+  host.players.forEach(function(p){ p.nextReady=false; });
+  host.phaseDurMs=ms;
+  host.deadlineAt=Date.now()+ms;
+  broadcast();
+  hostLater(function(){ hostStartQuestion(host.qIndex); },ms);
+}
+function hostStartQuestion(idx){
+  clearHostTimers();
+  host.qIndex=idx;
+  host.phase="question";
+  host.answers={};
+  host.players.forEach(function(p){ p.nextReady=false; });
+  host.phaseDurMs=15000;
+  host.qStartAt=Date.now();
+  host.deadlineAt=host.qStartAt+15000;
+  broadcast();
+  /* 截止後多等 0.9 秒收逾時自動送出的答案（無速度加成） */
+  hostLater(function(){ hostFinalizeQuestion(); },15900);
+}
+function hostRecordAnswer(playerId,hex,touched,locked){
+  if(!isHost||host.phase!=="question") return;
+  if(host.answers[playerId]) return;
+  var elapsed=Date.now()-host.qStartAt;
+  host.answers[playerId]={
+    hex:(touched&&hex)?hex:null, touched:!!touched,
+    locked:!!locked, elapsed:elapsed
+  };
+  broadcast();
+  var pending=host.players.filter(function(p){
+    return p.connected!==false && !host.answers[p.id];
+  });
+  if(pending.length===0){
+    clearHostTimers();
+    hostLater(function(){ hostFinalizeQuestion(); },650);
+  }
+}
+function hostFinalizeQuestion(){
+  if(!isHost||host.phase!=="question") return;
+  clearHostTimers();
+  var q=host.questions[host.qIndex];
+  var results=host.players.map(function(p){
+    var a=host.answers[p.id];
+    var raw=0,bonus=0,hex=null,timedOut=false,noPick=false;
+    if(a&&a.touched&&a.hex){
+      hex=a.hex;
+      raw=scoreColor(hex,q.target);
+      timedOut=!a.locked;
+      if(a.locked&&a.elapsed<=10000&&raw>=95) bonus=5;
+    }else{
+      noPick=true; timedOut=true;
+    }
+    var pts=raw+bonus;
+    p.scores[host.qIndex]=pts;
+    p.total=(p.total||0)+pts;
+    return {playerId:p.id,name:p.name,hex:hex,raw:raw,bonus:bonus,pts:pts,
+            total:p.total,timedOut:timedOut,noPick:noPick,connected:p.connected!==false};
+  });
+  results.sort(function(a,b){ return b.pts-a.pts || b.total-a.total; });
+  host.results=results;
+  host.phase="reveal";
+  host.phaseDurMs=0; host.deadlineAt=0;
+  host.players.forEach(function(p){ p.nextReady=false; });
+  broadcast();
+}
+function hostAdvance(){
+  if(!isHost||host.phase!=="reveal") return;
+  if(host.qIndex>=4){
+    host.phase="final";
+    var rows=host.players.map(function(p){
+      return {playerId:p.id,name:p.name,total:p.total||0,scores:(p.scores||[]).slice(),
+              connected:p.connected!==false};
+    });
+    rows.sort(function(a,b){ return b.total-a.total; });
+    host.results=rows;
+    broadcast();
+  }else{
+    host.qIndex++;
+    hostCountdown(2000);
+  }
+}
+function hostCheckNextReady(){
+  if(!isHost||host.phase!=="reveal"||solo) return;
+  var guests=host.players.filter(function(p){ return !p.isHost&&p.connected!==false; });
+  if(guests.length>0 && guests.every(function(p){return p.nextReady;})){
+    hostAdvance();
+  }
+}
+function hostBackToWaiting(){
+  if(!isHost) return;
+  clearHostTimers();
+  host.phase="waiting"; host.qIndex=0; host.answers={}; host.results=null;
+  host.players.forEach(function(p){ p.ready=false; p.nextReady=false; p.total=0; p.scores=[]; });
+  broadcast();
+}
+function hostHandleMessage(playerId,msg){
+  if(!msg||typeof msg.type!=="string") return;
+  var p=null;
+  host.players.forEach(function(x){ if(x.id===playerId) p=x; });
+  if(msg.type==="join"){
+    if(host.phase!=="waiting"){
+      sendTo(playerId,{type:"error",message:"這場遊戲已經開始了，請等下一場，或請房主開新房間。"});
+      closeGuest(playerId); return;
+    }
+    if(host.players.filter(function(x){return x.connected!==false;}).length>=6){
+      sendTo(playerId,{type:"error",message:"房間已滿（最多 6 人），請請房主開新房間。"});
+      closeGuest(playerId); return;
+    }
+    if(p){ p.connected=true; }
+    else { p=hostAddPlayer(playerId,msg.name,false); }
+    sendTo(playerId,{type:"welcome",playerId:playerId});
+    broadcast();
+    return;
+  }
+  if(!p) return;
+  if(msg.type==="ready"&&host.phase==="waiting"){ p.ready=!!msg.ready; broadcast(); }
+  else if(msg.type==="rename"&&host.phase==="waiting"){
+    var nm=(msg.name||"").trim().slice(0,10);
+    if(nm && !host.players.some(function(x){return x!==p&&x.name===nm;})){ p.name=nm; }
+    broadcast();
+  }
+  else if(msg.type==="answer"){ hostRecordAnswer(playerId,msg.hex,msg.touched,msg.locked); }
+  else if(msg.type==="nextReady"&&host.phase==="reveal"){ p.nextReady=true; broadcast(); hostCheckNextReady(); }
+  else if(msg.type==="leave"){ hostPlayerLeft(playerId); }
+}
+function sendTo(playerId,msg){
+  var c=guestConns[playerId];
+  if(c&&c.open){ try{ c.send(msg); }catch(e){} }
+}
+function closeGuest(playerId){
+  var c=guestConns[playerId];
+  if(c){ try{ c.close(); }catch(e){} }
+  delete guestConns[playerId];
+}
+function hostPlayerLeft(playerId){
+  if(!isHost) return;
+  var p=null;
+  host.players.forEach(function(x){ if(x.id===playerId) p=x; });
+  if(!p) return;
+  if(host.phase==="waiting"){
+    host.players=host.players.filter(function(x){return x.id!==playerId;});
+  }else{
+    p.connected=false;
+  }
+  delete guestConns[playerId];
+  broadcast();
+  if(host.phase==="question"){
+    var pending=host.players.filter(function(x){ return x.connected!==false&&!host.answers[x.id]; });
+    if(pending.length===0){ clearHostTimers(); hostLater(function(){hostFinalizeQuestion();},500); }
+  }
+  if(host.phase==="reveal") hostCheckNextReady();
+}
+/* ============ 連線（PeerJS 公共 broker） ============ */
+function peerAvailable(){ return typeof window.Peer==="function"; }
+function randomCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", s="";
+  for(var i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function cleanupPeer(){
+  if(connectTimer){ clearTimeout(connectTimer); connectTimer=null; }
+  connecting=false;
+  Object.keys(guestConns).forEach(function(k){ try{guestConns[k].close();}catch(e){} });
+  guestConns={};
+  if(hostConn){ try{hostConn.close();}catch(e){} hostConn=null; }
+  if(peer){ try{peer.destroy();}catch(e){} peer=null; }
+}
+function resetToLobby(msg,kind){
+  clearHostTimers();
+  cleanupPeer();
+  state=null; host=null; isHost=false; solo=false; roomCode=""; myId=null;
+  lastPhaseKey="";
+  stopTimer();
+  if(msg) showBanner(kind||"err",msg); else hideBanner();
+  renderLobby();
+}
+function startSolo(name){
+  hideBanner();
+  cleanupPeer();
+  solo=true; isHost=true; roomCode="SOLO";
+  myName=name||"我"; myId="solo-host";
+  host=newHostData();
+  hostAddPlayer(myId,myName,true).ready=true;
+  hostStartGame();
+}
+function createRoom(name,attempt){
+  attempt=attempt||0;
+  if(!peerAvailable()){
+    showBanner("err","連線元件載入失敗，請檢查網路後重新整理頁面再試一次。也可以先玩單人練習。");
+    return;
+  }
+  hideBanner();
+  cleanupPeer();
+  solo=false; isHost=true; myName=name;
+  roomCode=randomCode();
+  connecting=true;
+  renderConnecting("正在建立房間…","房號 "+roomCode+"，馬上就好。");
+  peer=new Peer(PEER_PREFIX+roomCode,{debug:0});
+  connectTimer=setTimeout(function(){
+    if(connecting) resetToLobby("建立房間逾時，連線服務可能暫時忙碌。請再按一次「建立房間」重試。");
+  },15000);
+  peer.on("open",function(id){
+    connecting=false;
+    if(connectTimer){clearTimeout(connectTimer);connectTimer=null;}
+    myId=id;
+    host=newHostData();
+    hostAddPlayer(myId,myName,true);
+    broadcast();
+  });
+  peer.on("connection",function(conn){
+    conn.on("open",function(){
+      guestConns[conn.peer]=conn;
+    });
+    conn.on("data",function(msg){ hostHandleMessage(conn.peer,msg); });
+    conn.on("close",function(){ hostPlayerLeft(conn.peer); });
+    conn.on("error",function(){ hostPlayerLeft(conn.peer); });
+  });
+  peer.on("error",function(err){
+    var t=err&&err.type;
+    if(t==="unavailable-id"&&attempt<5){ createRoom(name,attempt+1); return; }
+    if(connecting){
+      resetToLobby("建立房間失敗（"+esc(t||"連線錯誤")+"）。請檢查網路後再試一次，或先玩單人練習。");
+    }else if(state){
+      showBanner("err","連線中斷了（"+esc(t||"錯誤")+"）。請保持頁面開啟，若朋友都掉線，請重新建立房間。");
+    }
+  });
+  peer.on("disconnected",function(){
+    if(peer&&!peer.destroyed){ try{peer.reconnect();}catch(e){} }
+  });
+}
+function joinRoom(name,code){
+  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==6){
+    showBanner("err","房號是 6 個字，請確認朋友給你的房號或邀請連結。");
+    return;
+  }
+  if(!peerAvailable()){
+    showBanner("err","連線元件載入失敗，請檢查網路後重新整理頁面再試一次。也可以先玩單人練習。");
+    return;
+  }
+  hideBanner();
+  cleanupPeer();
+  solo=false; isHost=false; myName=name; roomCode=code;
+  connecting=true;
+  renderConnecting("正在加入房間 "+code+"…","連上房主中，請稍等幾秒。");
+  peer=new Peer({debug:0});
+  var joined=false;
+  connectTimer=setTimeout(function(){
+    if(connecting&&!joined){
+      resetToLobby("加入逾時：找不到房間 "+esc(code)+"，或房主已經離線。請確認房號正確、房主頁面還開著，再重新加入。");
+    }
+  },15000);
+  peer.on("open",function(id){
+    myId=id;
+    hostConn=peer.connect(PEER_PREFIX+code,{reliable:true});
+    hostConn.on("open",function(){
+      try{ hostConn.send({type:"join",name:myName}); }catch(e){}
+    });
+    hostConn.on("data",function(msg){
+      if(!msg) return;
+      if(msg.type==="welcome"){ joined=true; connecting=false;
+        if(connectTimer){clearTimeout(connectTimer);connectTimer=null;} }
+      else if(msg.type==="state"){
+        if(!joined){ joined=true; connecting=false;
+          if(connectTimer){clearTimeout(connectTimer);connectTimer=null;} }
+        applyState(msg.state);
+      }
+      else if(msg.type==="error"){
+        resetToLobby(esc(msg.message||"無法加入這個房間。"));
+      }
+    });
+    hostConn.on("close",function(){
+      if(joined){ resetToLobby("房主已離開或連線中斷，這場遊戲結束了。可以自己建立房間，再邀朋友加入。","info"); }
+      else if(connecting){ resetToLobby("連不上房間 "+esc(code)+"：房間可能不存在，或房主已經離線。請確認房號後再試一次。"); }
+    });
+    hostConn.on("error",function(){
+      if(connecting&&!joined) resetToLobby("加入房間時發生連線錯誤，請再試一次。");
+    });
+  });
+  peer.on("error",function(err){
+    var t=err&&err.type;
+    if(t==="peer-unavailable"){
+      resetToLobby("找不到房間 "+esc(code)+"：房號可能打錯，或房主已經關掉頁面。請跟朋友確認房號後再加入。");
+    }else if(connecting&&!joined){
+      resetToLobby("連線失敗（"+esc(t||"錯誤")+"）。請檢查網路後再試一次。");
+    }else if(joined){
+      showBanner("err","連線出了點問題（"+esc(t||"錯誤")+"），如果畫面沒更新，請重新整理並用邀請連結再加入。");
+    }
+  });
+  peer.on("disconnected",function(){
+    if(peer&&!peer.destroyed){ try{peer.reconnect();}catch(e){} }
+  });
+}
+function sendToHost(msg){
+  if(isHost){ /* 房主本機動作直接處理，不走網路 */ return; }
+  if(hostConn&&hostConn.open){ try{hostConn.send(msg);}catch(e){} }
+}
+function leaveRoom(){
+  if(!isHost&&hostConn&&hostConn.open){ try{hostConn.send({type:"leave"});}catch(e){} }
+  if(location.hash.indexOf("room=")>=0){
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  }
+  resetToLobby(null);
+}
+/* ============ 狀態套用與計時顯示 ============ */
+function applyState(st){
+  var prevKey=lastPhaseKey;
+  state=st;
+  roomCode=st.room||roomCode;
+  phaseDurMs=st.durMs||0;
+  deadlineLocal=Date.now()+(st.endsInMs||0);
+  var key=st.phase+"|"+st.qIndex;
+  if(st.phase==="question"&&pickerQIndex!==st.qIndex){
+    pickerQIndex=st.qIndex;
+    picker={h:Math.floor(Math.random()*360),s:0.55,v:0.85,touched:false,submitted:false};
+  }
+  if(key!==prevKey){
+    lastPhaseKey=key;
+    hideBanner();
+    renderPhase();
+  }else{
+    updateDynamicBits();
+  }
+  startTimer();
+}
+function startTimer(){
+  stopTimer();
+  timerInt=setInterval(tickTimer,100);
+  tickTimer();
+}
+function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } }
+function tickTimer(){
+  if(!state) return;
+  var remain=Math.max(0,deadlineLocal-Date.now());
+  if(state.phase==="countdown"){
+    var el=$("#countNum");
+    if(el) el.textContent=String(Math.max(1,Math.ceil(remain/1000)));
+  }
+  if(state.phase==="question"){
+    var num=$("#timerNum"), fill=$("#timerFill");
+    if(num) num.textContent=(remain/1000).toFixed(1);
+    if(fill){
+      var pct=phaseDurMs?clamp(remain/phaseDurMs*100,0,100):0;
+      fill.style.width=pct+"%";
+      fill.className="timer-fill"+(remain<=4000?" low":"");
+    }
+    if(remain<=0&&!picker.submitted){
+      /* 逾時：已選色自動送出（無加成），未選色送出空白 */
+      submitAnswer(false);
+    }
+  }
+}
+function updateDynamicBits(){
+  if(!state) return;
+  if(state.phase==="waiting"){
+    var list=$("#playerList"); if(list) list.innerHTML=playersHtml();
+    var pc=$("#playerCount"); if(pc) pc.textContent=String(state.players.length);
+    var btn=$("#startBtn"); if(btn) btn.disabled=!canStart();
+    var hint=$("#waitHint"); if(hint) hint.textContent=waitHintText();
+    var readyBtn=$("#readyBtn");
+    var me=myPlayer();
+    if(readyBtn&&me) readyBtn.textContent=me.ready?"取消準備":"我準備好了";
+  }
+  if(state.phase==="question"){
+    var row=$("#answeredRow"); if(row) row.innerHTML=answeredHtml();
+  }
+  if(state.phase==="reveal"){
+    var nr=$("#nextReadyHint"); if(nr) nr.textContent=nextReadyText();
+  }
+}
+function canStart(){
+  if(!state) return false;
+  return state.players.filter(function(p){return p.connected;}).length>=2;
+}
+function waitHintText(){
+  if(!state) return "";
+  var n=state.players.filter(function(p){return p.connected;}).length;
+  if(n<2) return "還差 "+(2-n)+" 位玩家，把邀請連結傳給朋友吧（2 人就能開始，最多 6 人）。";
+  var allReady=state.players.filter(function(p){return p.connected;}).every(function(p){return p.ready;});
+  if(allReady) return "全員都準備好了，房主可以按開始！";
+  return "目前 "+n+" 位玩家，2 人以上就能開始。大家準備好後，房主按開始。";
+}
+function nextReadyText(){
+  if(!state||solo) return "";
+  var guests=state.players.filter(function(p){return !p.isHost&&p.connected;});
+  var ready=guests.filter(function(p){return p.nextReady;}).length;
+  return "已準備下一題："+ready+" / "+guests.length+" 位朋友（全員準備好會自動進下一題）";
+}
+/* ============ 畫面：大廳 ============ */
+var savedName="";
+function renderLobby(prefillCode){
+  stopTimer();
+  var code=prefillCode||"";
+  app.innerHTML=
+  '<section class="card">'
+  +'<h2>一起玩調色對決</h2>'
+  +'<p class="hint">畫面上的角色有一個部位被斜紋遮住，憑記憶調出它原本的顏色，越接近分數越高。建立房間後把邀請連結傳給朋友，點開就能加入，2～6 人一起玩。</p>'
+  +'<label class="field" for="nameInput">你的暱稱</label>'
+  +'<input type="text" id="nameInput" maxlength="10" placeholder="例如：小木" value="'+esc(savedName)+'" autocomplete="off" />'
+  +'<div class="mt"><button class="btn btn-primary btn-block" id="createBtn" data-testid="create-room">建立房間，邀朋友來玩</button></div>'
+  +'<div class="divider">朋友已經開好房間？</div>'
+  +'<label class="field" for="codeInput">輸入房號加入</label>'
+  +'<div class="row"><input type="text" id="codeInput" class="code-input" maxlength="6" placeholder="ABC123" value="'+esc(code)+'" autocomplete="off" style="flex:1.4" />'
+  +'<button class="btn btn-purple" id="joinBtn" data-testid="join-room">加入房間</button></div>'
+  +'<div class="divider">想先自己練手感？</div>'
+  +'<button class="btn btn-block" id="soloBtn" data-testid="solo">單人練習（5 題）</button>'
+  +'</section>'
+  +'<section class="card"><h2>玩法</h2><ul class="rules">'
+  +'<li><span class="n">1</span><span>每題 15 秒，用色盤調出被遮住部位的原本顏色，斜紋處會即時預覽你選的顏色。</span></li>'
+  +'<li><span class="n">2</span><span>調好後按「鎖定答案」。10 秒內鎖定而且拿到 95 分以上，額外 +5 分，單題最高 105 分。</span></li>'
+  +'<li><span class="n">3</span><span>黑色或接近黑色的答案直接 0 分；沒選色就逾時也是 0 分，已選色逾時會自動送出但沒有速度加成。</span></li>'
+  +'<li><span class="n">4</span><span>共 5 題，全房同一組題目、同一時間作答，總分最高的人獲勝。</span></li>'
+  +'</ul></section>';
+  function getName(){
+    var v=($("#nameInput").value||"").trim().slice(0,10);
+    savedName=v;
+    return v||"玩家";
+  }
+  $("#createBtn").addEventListener("click",function(){ createRoom(getName()); });
+  $("#joinBtn").addEventListener("click",function(){ joinRoom(getName(),$("#codeInput").value); });
+  $("#soloBtn").addEventListener("click",function(){ startSolo(getName()); });
+  $("#codeInput").addEventListener("keydown",function(e){ if(e.key==="Enter") joinRoom(getName(),$("#codeInput").value); });
+}
+function renderConnecting(title,sub){
+  app.innerHTML='<section class="card center"><h2>'+esc(title)+'</h2><div class="spin"></div>'
+    +'<p class="hint" style="margin:0">'+esc(sub)+'</p></section>';
+}
+/* ============ 畫面：等候室 ============ */
+function playersHtml(){
+  return state.players.map(function(p){
+    var tags="";
+    if(p.isHost) tags+='<span class="tag host">房主</span>';
+    if(p.id===myId) tags+='<span class="tag">你</span>';
+    if(!p.connected) tags+='<span class="tag off">已離線</span>';
+    else tags+=p.ready?'<span class="tag ready">已準備</span>':'<span class="tag wait">未準備</span>';
+    return '<div class="player">'+avatarHtml(p)+'<span>'+esc(p.name)+'</span><span class="meta">'+tags+'</span></div>';
+  }).join("");
+}
+function inviteLink(){
+  var base=location.href.split("#")[0];
+  return base+"#room="+roomCode;
+}
+function renderWaiting(){
+  var me=myPlayer();
+  var link=inviteLink();
+  app.innerHTML=
+  '<section class="card center">'
+  +'<h2>'+(isHost?"房間已建立":"你已加入房間")+'</h2><p class="hint" style="margin-bottom:2px">房號</p>'
+  +'<div class="room-code" data-testid="room-code">'+esc(roomCode)+'</div>'
+  +'<p class="hint">把邀請連結傳給朋友，點開就會自動加入這個房間。</p>'
+  +'<div class="invite-row"><input type="text" id="inviteInput" readonly value="'+esc(link)+'" aria-label="邀請連結" />'
+  +'<button class="btn btn-primary btn-sm" id="copyBtn" data-testid="copy-link">複製連結</button></div>'
+  +'<p class="status-line" id="copyHint"></p>'
+  +'<div class="mt"><button class="btn btn-sm" id="copyCodeBtn" data-testid="copy-code">複製房號 '+esc(roomCode)+'</button></div>'
+  +'<p class="hint" style="margin:10px 0 0">如果朋友點連結沒辦法加入，請他先打開這個遊戲頁面，再輸入上面的房號加入。</p>'
+  +'</section>'
+  +'<section class="card"><h2>玩家（<span id="playerCount">'+state.players.length+'</span> / 6）</h2>'
+  +'<div class="players" id="playerList">'+playersHtml()+'</div>'
+  +'<label class="field" for="renameInput">改暱稱</label>'
+  +'<div class="row"><input type="text" id="renameInput" maxlength="10" value="'+esc(me?me.name:myName)+'" style="flex:1.6" />'
+  +'<button class="btn btn-sm" id="renameBtn">更改</button></div>'
+  +'<div class="row mt">'
+  +'<button class="btn" id="readyBtn" data-testid="ready">'+(me&&me.ready?"取消準備":"我準備好了")+'</button>'
+  +(isHost?'<button class="btn btn-primary" id="startBtn" data-testid="start" '+(canStart()?"":"disabled")+'>開始遊戲</button>':"")
+  +'</div>'
+  +'<p class="status-line" id="waitHint">'+esc(waitHintText())+'</p>'
+  +'<div class="mt center"><button class="btn btn-sm" id="leaveBtn">離開房間</button></div>'
+  +'</section>';
+  $("#copyBtn").addEventListener("click",function(){
+    var input=$("#inviteInput");
+    function done(){ $("#copyHint").textContent="邀請連結已複製，傳給朋友吧！"; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(input.value).then(done,function(){
+        input.select(); try{document.execCommand("copy");}catch(e){} done();
+      });
+    }else{
+      input.select(); try{document.execCommand("copy");}catch(e){} done();
+    }
+  });
+  $("#copyCodeBtn").addEventListener("click",function(){
+    function done(){ $("#copyHint").textContent="房號已複製："+roomCode; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(roomCode).then(done,function(){ done(); });
+    }else done();
+  });
+  $("#readyBtn").addEventListener("click",function(){
+    var me2=myPlayer(); var next=!(me2&&me2.ready);
+    if(isHost){ host.players.forEach(function(p){ if(p.id===myId) p.ready=next; }); broadcast(); }
+    else sendToHost({type:"ready",ready:next});
+  });
+  var startBtn=$("#startBtn");
+  if(startBtn) startBtn.addEventListener("click",function(){ hostStartGame(); });
+  $("#renameBtn").addEventListener("click",function(){
+    var nm=($("#renameInput").value||"").trim().slice(0,10);
+    if(!nm) return;
+    myName=nm; savedName=nm;
+    if(isHost){
+      host.players.forEach(function(p){ if(p.id===myId) p.name=nm; });
+      broadcast();
+    }else sendToHost({type:"rename",name:nm});
+  });
+  $("#leaveBtn").addEventListener("click",leaveRoom);
+}
+/* ============ 畫面：倒數 / 作答 ============ */
+function renderCountdown(){
+  var label=state.qIndex===0?"準備開始！":"第 "+(state.qIndex+1)+" 題";
+  app.innerHTML='<section class="card center"><h2>'+esc(label)+'</h2>'
+    +'<div class="countdown-num" id="countNum">3</div>'
+    +'<p class="hint" style="margin:0">想一想，角色被遮住的部位原本是什麼顏色？</p></section>';
+}
+function answeredHtml(){
+  return state.players.map(function(p){
+    var cls="answered-chip"+(p.answered?" done":"")+(!p.connected?" off":"");
+    var mark=!p.connected?"離線":(p.answered?"已鎖定":"調色中");
+    return '<span class="'+cls+'">'+avatarHtml(p,24)+esc(p.name)+" · "+mark+"</span>";
+  }).join("");
+}
+function currentHex(){ return hsvToHex(picker.h,picker.s,picker.v); }
+function renderQuestion(){
+  var q=questionById(state.question.id);
+  var hueColor=hsvToHex(picker.h,1,1);
+  app.innerHTML=
+  '<section class="card">'
+  +'<div class="q-top"><span class="q-badge">第 '+(state.qIndex+1)+' / 5 題</span>'
+  +'<div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>'
+  +'<span class="timer-num" id="timerNum">15.0</span></div>'
+  +'<p class="prompt">憑記憶調出：'+esc(q.name)+'的<b>'+esc(q.part)+'</b></p>'
+  +'<div class="stage" id="stage">'+renderSvg(q,null,true)+'</div>'
+  +'<div class="answered-row" id="answeredRow">'+answeredHtml()+'</div>'
+  +'<div class="picker" id="pickerBox">'
+  +'<div class="sv-box" id="svBox" data-testid="sv-box" style="background:linear-gradient(to right,#fff,'+hueColor+')" role="slider" aria-label="明暗與鮮豔程度">'
+  +'<div class="shade"></div><div class="thumb" id="svThumb"></div></div>'
+  +'<div class="hue-strip" id="hueStrip" data-testid="hue-strip" role="slider" aria-label="色相"><div class="hue-thumb" id="hueThumb"></div></div>'
+  +'<div class="pick-row"><div class="swatch" id="pickSwatch"></div>'
+  +'<div class="pick-label" id="pickLabel">在色盤上拖曳選色，斜紋部位會即時預覽。<br/>10 秒內鎖定且 95 分以上，額外 +5 分。</div></div>'
+  +'</div>'
+  +'<div class="mt"><button class="btn btn-primary btn-block" id="lockBtn" data-testid="lock" disabled>先選一個顏色</button></div>'
+  +'<p class="status-line" id="lockHint"></p>'
+  +'</section>';
+  bindPicker();
+  refreshPickerUi();
+  tickTimer();
+}
+function refreshPickerUi(){
+  var sv=$("#svBox"); if(!sv) return;
+  var hueColor=hsvToHex(picker.h,1,1);
+  sv.style.background="linear-gradient(to right,#fff,"+hueColor+")";
+  var thumb=$("#svThumb");
+  thumb.style.left=(picker.s*100)+"%";
+  thumb.style.top=((1-picker.v)*100)+"%";
+  thumb.style.background=currentHex();
+  var hueThumb=$("#hueThumb");
+  hueThumb.style.left=(picker.h/360*100)+"%";
+  hueThumb.style.background=hueColor;
+  var sw=$("#pickSwatch");
+  if(picker.touched){
+    sw.style.background=currentHex();
+    document.querySelectorAll(".target-base").forEach(function(el){ el.setAttribute("fill",currentHex()); });
+  }
+  var btn=$("#lockBtn");
+  if(btn&&!picker.submitted){
+    btn.disabled=!picker.touched;
+    btn.textContent=picker.touched?"鎖定答案":"先選一個顏色";
+  }
+}
+function bindPicker(){
+  var sv=$("#svBox"), hue=$("#hueStrip");
+  function svFromEvent(e){
+    var r=sv.getBoundingClientRect();
+    picker.s=clamp((e.clientX-r.left)/r.width,0,1);
+    picker.v=1-clamp((e.clientY-r.top)/r.height,0,1);
+    picker.touched=true;
+    refreshPickerUi();
+  }
+  function hueFromEvent(e){
+    var r=hue.getBoundingClientRect();
+    picker.h=clamp((e.clientX-r.left)/r.width,0,1)*360;
+    picker.touched=true;
+    refreshPickerUi();
+  }
+  function drag(el,fn){
+    var active=false;
+    el.addEventListener("pointerdown",function(e){
+      if(picker.submitted) return;
+      active=true;
+      try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      fn(e); e.preventDefault();
+    });
+    el.addEventListener("pointermove",function(e){ if(active&&!picker.submitted) fn(e); });
+    el.addEventListener("pointerup",function(){ active=false; });
+    el.addEventListener("pointercancel",function(){ active=false; });
+  }
+  drag(sv,svFromEvent);
+  drag(hue,hueFromEvent);
+  $("#lockBtn").addEventListener("click",function(){
+    if(picker.touched&&!picker.submitted) submitAnswer(true);
+  });
+}
+function submitAnswer(locked){
+  if(picker.submitted||!state||state.phase!=="question") return;
+  picker.submitted=true;
+  var hex=picker.touched?currentHex():null;
+  var box=$("#pickerBox"); if(box) box.classList.add("disabled");
+  var btn=$("#lockBtn");
+  if(btn){ btn.disabled=true; btn.textContent=locked?"已鎖定，等待其他人…":"時間到，已自動送出"; }
+  var hint=$("#lockHint");
+  if(hint) hint.textContent=locked?"答案已鎖定，看看大家調得怎麼樣。":(picker.touched?"逾時自動送出，沒有速度加成。":"沒有選色，這題 0 分。");
+  if(isHost){
+    hostRecordAnswer(myId,hex,picker.touched,locked);
+  }else{
+    sendToHost({type:"answer",hex:hex,touched:picker.touched,locked:locked});
+  }
+}
+/* ============ 畫面：揭曉 / 結算 ============ */
+function playerById(id){
+  if(!state) return {id:id,name:"玩家"};
+  for(var i=0;i<state.players.length;i++) if(state.players[i].id===id) return state.players[i];
+  return {id:id,name:"玩家"};
+}
+function renderReveal(){
+  var q=questionById(state.question.id);
+  var isLast=state.qIndex>=4;
+  var rows=(state.results||[]).map(function(r,i){
+    var p=playerById(r.playerId);
+    var sw=r.hex?'<span class="mini-swatch" style="background:'+esc(r.hex)+'"></span>'
+                :'<span class="mini-swatch none"></span>';
+    var sub=r.noPick?"沒有選色":(r.timedOut?"逾時自動送出":"已鎖定");
+    if(!r.connected) sub+=" · 已離線";
+    if(r.playerId===myId) sub+=" · 你";
+    var bonus=r.bonus?'<span class="bonus-tag">速度 +5</span>':"";
+    return '<div class="rank-row'+(i===0?" first":"")+'"><span class="rank-num">'+(i+1)+"</span>"+sw
+      +'<span><span class="rank-name">'+esc(r.name)+bonus+'</span><br/><span class="rank-sub">'+esc(sub)+"</span></span>"
+      +'<span class="rank-score"><span class="pts">'+r.pts+'</span><br/><span class="tot">總分 '+r.total+"</span></span></div>";
+  }).join("");
+  var controls="";
+  if(solo||isHost){
+    controls='<button class="btn btn-primary btn-block" id="nextBtn" data-testid="next">'+(isLast?"看結算":"下一題")+"</button>";
+    if(!solo) controls+='<p class="status-line" id="nextReadyHint">'+esc(nextReadyText())+"</p>";
+  }else{
+    var me=myPlayer();
+    controls='<button class="btn btn-primary btn-block" id="nextBtn" data-testid="next" '+(me&&me.nextReady?"disabled":"")+">"
+      +(me&&me.nextReady?"已準備，等待其他人…":(isLast?"我準備好，看結算":"我準備好，下一題"))+"</button>"
+      +'<p class="status-line" id="nextReadyHint">'+esc(nextReadyText())+"</p>";
+  }
+  app.innerHTML=
+  '<section class="card">'
+  +'<div class="q-top"><span class="q-badge">第 '+(state.qIndex+1)+' / 5 題 · 揭曉</span></div>'
+  +'<div class="stage">'+renderSvg(q,state.target,false)+"</div>"
+  +'<div class="reveal-target"><span class="swatch" style="background:'+esc(state.target)+'"></span>'
+  +'<span><span class="t-name">'+esc(q.name)+"的"+esc(q.part)+"原本是這個顏色</span><br/>"
+  +'<span class="t-sub">大家調的顏色在下面，越接近分數越高</span></span></div>'
+  +'<div class="rank-list">'+rows+"</div>"
+  +controls
+  +"</section>";
+  $("#nextBtn").addEventListener("click",function(){
+    if(isHost){ hostAdvance(); }
+    else{
+      sendToHost({type:"nextReady"});
+      var b=$("#nextBtn"); b.disabled=true; b.textContent="已準備，等待其他人…";
+    }
+  });
+}
+function renderFinal(){
+  var rows=state.results||[];
+  var winner=rows[0];
+  var html=rows.map(function(r,i){
+    var p=playerById(r.playerId);
+    var chips="";
+    for(var k=0;k<5;k++){
+      chips+='<span class="q-chip">第 '+(k+1)+" 題 "+(r.scores[k]==null?0:r.scores[k])+"</span>";
+    }
+    return '<div class="final-row'+(i===0?" first":"")+'"><div class="final-head">'
+      +'<span class="rank-num">'+(i+1)+"</span>"+avatarHtml(p)
+      +"<span>"+esc(r.name)+(r.playerId===myId?"（你）":"")+(!r.connected?" · 已離線":"")+"</span>"
+      +'<span class="total">'+r.total+" 分</span></div>"
+      +'<div class="q-chips">'+chips+"</div></div>";
+  }).join("");
+  var controls="";
+  if(solo){
+    controls='<div class="row"><button class="btn btn-primary" id="againBtn" data-testid="again">再來一場</button>'
+      +'<button class="btn" id="leaveBtn">回大廳</button></div>';
+  }else if(isHost){
+    controls='<div class="row"><button class="btn btn-primary" id="againBtn" data-testid="again">再來一場</button>'
+      +'<button class="btn" id="waitingBtn">回等候室</button></div>'
+      +'<div class="mt center"><button class="btn btn-sm" id="leaveBtn">離開房間</button></div>';
+  }else{
+    controls='<p class="status-line">等房主決定要不要再來一場，你可以留在這裡等。</p>'
+      +'<div class="mt center"><button class="btn btn-sm" id="leaveBtn">離開房間</button></div>';
+  }
+  app.innerHTML=
+  '<section class="card center">'
+  +'<svg class="trophy" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">'
+  +'<path d="M18 8 L54 8 L54 26 C54 40 46 48 36 48 C26 48 18 40 18 26 Z" fill="#ffd23f" stroke="#1d2a5e" stroke-width="3.5"/>'
+  +'<path d="M18 14 C6 14 6 30 20 32 M54 14 C66 14 66 30 52 32" fill="none" stroke="#1d2a5e" stroke-width="3.5"/>'
+  +'<rect x="31" y="48" width="10" height="9" fill="#f5b921" stroke="#1d2a5e" stroke-width="3"/>'
+  +'<rect x="22" y="57" width="28" height="8" rx="3" fill="#7c3aed" stroke="#1d2a5e" stroke-width="3"/></svg>'
+  +"<h2>"+(winner?esc(winner.name)+" 獲勝！":"結算")+"</h2>"
+  +'<p class="hint">5 題總分排名</p>'
+  +'<div class="final-table" style="text-align:left">'+html+"</div>"
+  +controls
+  +"</section>";
+  var again=$("#againBtn");
+  if(again) again.addEventListener("click",function(){ hostStartGame(); });
+  var waiting=$("#waitingBtn");
+  if(waiting) waiting.addEventListener("click",function(){ hostBackToWaiting(); });
+  $("#leaveBtn").addEventListener("click",leaveRoom);
+}
+function renderPhase(){
+  if(!state){ renderLobby(); return; }
+  if(state.phase==="waiting") renderWaiting();
+  else if(state.phase==="countdown") renderCountdown();
+  else if(state.phase==="question") renderQuestion();
+  else if(state.phase==="reveal") renderReveal();
+  else if(state.phase==="final") renderFinal();
+}
+/* ============ 啟動：邀請連結自動加入 ============ */
+(function init(){
+  var m=/#room=([A-Za-z0-9]{6})/.exec(location.hash||"");
+  if(m){
+    var code=m[1].toUpperCase();
+    var guestName="遊客"+Math.floor(100+Math.random()*900);
+    savedName=guestName;
+    showBanner("info","你點了朋友的邀請連結，正在自動加入房間 <b>"+esc(code)+"</b>…加入後可以在等候室改暱稱。");
+    joinRoom(guestName,code);
+  }else{
+    renderLobby();
+  }
+})();
+
+
+
+
+
+
+</script>
+</body>
+</html>
