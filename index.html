@@ -293,6 +293,98 @@
     body[data-phase="reveal"] .chat-list{max-height:64px;margin-bottom:8px;}
     body[data-phase="reveal"] .chat-msg{font-size:13.5px;padding:5px 9px;}
   }
+
+  /* 一筆到底（示範畫面） */
+  .btn-teal{background:var(--teal);color:#fff;}
+  .os-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .os-top .spacer{flex:1;}
+  .os-score{font-weight:900;font-size:14px;border:2.5px solid var(--ink);border-radius:999px;
+    padding:3px 12px;background:#fff;white-space:nowrap;}
+  .os-score b{color:var(--purple);font-size:16px;}
+  .os-word{text-align:center;margin:0 0 2px;font-size:15px;font-weight:800;color:var(--ink-soft);}
+  .os-word b{display:block;font-size:clamp(30px,9vw,40px);font-weight:900;color:var(--purple);
+    letter-spacing:.14em;line-height:1.2;}
+  .os-hint{display:inline-block;vertical-align:2px;margin-left:8px;font-size:13.5px;font-weight:900;
+    color:var(--ink);background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;
+    padding:1px 11px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;}
+  .os-rule{text-align:center;font-weight:900;font-size:14.5px;margin:4px 0 10px;}
+  .os-rule .warn{color:var(--red);}
+  .os-canvas-wrap{border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;
+    box-shadow:inset 0 0 0 2px rgba(29,42,94,.05);}
+  #osCanvas{display:block;width:100%;height:min(36dvh,330px);touch-action:none;cursor:crosshair;
+    background-image:radial-gradient(rgba(124,58,237,.16) 1.6px, transparent 1.7px);
+    background-size:22px 22px;background-color:#fffdf4;}
+  #osCanvas.locked{cursor:default;background-color:#f3efe0;}
+  .os-status{text-align:center;font-weight:900;font-size:15px;min-height:22px;margin:10px 0 0;color:var(--ink-soft);}
+  .os-status.hot{color:var(--red);}
+  .os-status.done{color:var(--teal);}
+  .os-guess{margin-top:12px;border-top:3px dashed rgba(29,42,94,.25);padding-top:12px;display:none;}
+  .os-guess.show{display:block;}
+  .os-guess .chat-form input[type="text"]{font-size:17px;}
+  .os-guesses{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+  .os-guesses:empty{margin-top:0;}
+  .os-chip{font-size:13.5px;font-weight:900;border:2.5px solid var(--ink);border-radius:999px;
+    padding:3px 12px;background:#ffe3e6;}
+  .os-chip.right{background:#b8ecc9;}
+  .os-result{display:none;margin-top:12px;border:3px solid var(--line);border-radius:16px;
+    padding:12px 14px;font-weight:900;font-size:16px;text-align:center;box-shadow:4px 4px 0 var(--ink);}
+  .os-result.show{display:block;}
+  .os-result.win{background:#dcf5e9;}
+  .os-result.reveal{background:var(--purple-soft);}
+  .os-players{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+  .os-player{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;
+    border:2.5px solid var(--ink);border-radius:999px;padding:3px 13px 3px 4px;background:#fff;}
+  .os-player .avatar{width:24px;height:24px;font-size:12px;border-width:2px;}
+  .os-player b{color:var(--purple);font-size:15px;}
+  @media (max-width:600px){
+    body[data-phase="onestroke"] .wrap{padding-bottom:10px;}
+    body[data-phase="onestroke"] header.top{margin:0 0 7px;}
+    body[data-phase="onestroke"] h1{font-size:21px;}
+    body[data-phase="onestroke"] .logo{gap:7px;}
+    body[data-phase="onestroke"] .logo-dots i{width:11px;height:11px;border-width:2px;}
+    body[data-phase="onestroke"] .subtitle,
+    body[data-phase="onestroke"] footer.note{display:none;}
+    body[data-phase="onestroke"] .card{padding:12px 13px 11px;margin-bottom:0;}
+    body[data-phase="onestroke"] #osCanvas{height:min(33dvh,300px);}
+    body[data-phase="onestroke"] .os-word b{font-size:32px;}
+    body[data-phase="onestroke"] .mt{margin-top:10px;}
+  }
+
+  /* 房間內遊戲模式選單（進房間後才選） */
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:4px;}
+  .mode-card{
+    position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;
+    text-align:center;cursor:pointer;border:3px solid var(--line);border-radius:20px;
+    padding:16px 12px 14px;font-family:inherit;color:var(--ink);-webkit-text-fill-color:var(--ink);
+    box-shadow:4px 4px 0 var(--ink);opacity:.62;
+    transition:transform .06s ease, box-shadow .06s ease, opacity .12s ease;
+  }
+  .mode-card.palette{background:var(--yellow);}
+  .mode-card.onestroke{background:#bfe8e0;}
+  .mode-card.selected{opacity:1;box-shadow:var(--shadow);}
+  .mode-card:not(:disabled):active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+  .mode-card:disabled{cursor:default;}
+  .mode-check{
+    position:absolute;top:-11px;right:-7px;background:var(--purple);color:#fff;
+    font-size:12.5px;font-weight:900;border:2.5px solid var(--ink);border-radius:999px;
+    padding:2px 10px;display:none;transform:rotate(4deg);
+  }
+  .mode-card.selected .mode-check{display:block;}
+  .mode-art{flex:0 0 auto;width:64px;height:64px;border:3px solid var(--line);border-radius:16px;
+    background:var(--paper);display:grid;place-items:center;overflow:hidden;}
+  .mode-dots{display:grid;grid-template-columns:repeat(2,20px);gap:6px;}
+  .mode-dots i{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--ink);display:block;}
+  .mode-name{display:block;font-size:20px;font-weight:900;line-height:1.2;letter-spacing:.02em;}
+  .mode-desc{display:block;font-size:13px;font-weight:800;line-height:1.5;color:var(--ink-soft);}
+  @media (max-width:600px){
+    .mode-grid{gap:11px;}
+    .mode-card{padding:14px 9px 12px;border-radius:18px;}
+    .mode-art{width:56px;height:56px;border-radius:14px;}
+    .mode-dots{grid-template-columns:repeat(2,17px);gap:5px;}
+    .mode-dots i{width:17px;height:17px;}
+    .mode-name{font-size:18.5px;}
+    .mode-desc{font-size:12.5px;}
+  }
 </style>
 </head>
 <body>
@@ -302,9 +394,9 @@
       <span class="logo-dots" aria-hidden="true">
         <i style="background:#e63946"></i><i style="background:#ffd23f"></i><i style="background:#2a9d8f"></i><i style="background:#7c3aed"></i>
       </span>
-      <h1>童年調色盤</h1>
+      <h1 id="pageTitle">童年調色盤</h1>
     </div>
-    <p class="subtitle">憑記憶調出熟悉的顏色 · 2～6 人一起玩</p>
+    <p class="subtitle" id="pageSubtitle">憑記憶調出熟悉的顏色 · 2～6 人一起玩</p>
   </header>
   <div id="banner" class="banner" role="alert"></div>
   <main id="app"></main>
@@ -667,7 +759,7 @@ var host=null;
 function newHostData(){
   return { players:[], questions:[], qIndex:0, answers:{}, qStartAt:0,
            phase:"waiting", deadlineAt:0, phaseDurMs:0, results:null, timers:[],
-           chat:[], chatSeq:0 };
+           chat:[], chatSeq:0, mode:"palette", os:null };
 }
 function showBanner(kind,msg){
   bannerEl.className="banner show "+kind;
@@ -692,11 +784,11 @@ function avatarHtml(p,size){
   return '<span class="avatar"'+st+'>'+esc((p.name||"?").slice(0,1))+"</span>";
 }
 /* ============ 房主權威邏輯 ============ */
-function publicState(){
+function publicState(forId){
   var now=Date.now();
   var q=host.questions[host.qIndex];
   var st={
-    phase:host.phase, room:roomCode, solo:solo, qIndex:host.qIndex,
+    phase:host.phase, room:roomCode, solo:solo, qIndex:host.qIndex, mode:host.mode||"palette",
     totalQ:5, endsInMs:Math.max(0,host.deadlineAt-now), durMs:host.phaseDurMs,
     players:host.players.map(function(p){
       return { id:p.id, name:p.name, isHost:p.isHost, ready:!!p.ready,
@@ -704,9 +796,17 @@ function publicState(){
                scores:(p.scores||[]).slice(),
                answered:!!host.answers[p.id], nextReady:!!p.nextReady };
     }),
-    question:null, target:null, results:null,
+    question:null, target:null, results:null, os:null,
     chat:host.phase==="reveal"?host.chat.slice(-30):[]
   };
+  if(host.phase==="onestroke"&&host.os){
+    var o=host.os;
+    st.os={ round:o.round, totalRounds:5, drawerId:o.drawerId, stage:o.stage,
+      /* 題目只有畫的人看得到，揭曉後全員可見；猜的人只給字數提示 */
+      word:(forId===o.drawerId||o.stage==="reveal")?o.word.w:null,
+      wordLen:o.word.w.length,
+      stroke:o.stroke, guesses:o.guesses.slice(-20), winnerId:o.winnerId||null };
+  }
   if(q && (host.phase==="question"||host.phase==="reveal")){
     st.question={id:q.id,name:q.name,part:q.part};
   }
@@ -721,12 +821,11 @@ function publicState(){
 }
 function broadcast(){
   if(!isHost) return;
-  var st=publicState();
   Object.keys(guestConns).forEach(function(pid){
     var c=guestConns[pid];
-    if(c && c.open){ try{ c.send({type:"state",state:st}); }catch(e){} }
+    if(c && c.open){ try{ c.send({type:"state",state:publicState(pid)}); }catch(e){} }
   });
-  applyState(st);
+  applyState(publicState(myId));
 }
 function hostAddPlayer(id,name,isHostFlag){
   var base=(name||"玩家").trim().slice(0,10)||"玩家";
@@ -736,15 +835,125 @@ function hostAddPlayer(id,name,isHostFlag){
   host.players.push(p);
   return p;
 }
+function hostSetMode(mode){
+  if(!isHost||host.phase!=="waiting") return;
+  if(mode!=="palette"&&mode!=="onestroke") return;
+  host.mode=mode;
+  broadcast();
+}
 function hostStartGame(){
   if(!isHost) return;
   var connected=host.players.filter(function(p){return p.connected!==false;});
   if(!solo && connected.length<2){ showBanner("err","至少要 2 位玩家才能開始，先把邀請連結傳給朋友吧。"); return; }
+  if(host.mode==="onestroke"&&!solo){ hostStartOneStroke(); return; }
   host.questions=shuffle(QUESTIONS).slice(0,5);
   host.qIndex=0;
   host.chat=[];
   host.players.forEach(function(p){ p.total=0; p.scores=[]; p.nextReady=false; });
   hostCountdown(3000);
+}
+
+/* ============ 一筆到底（房間多人版，房主權威） ============
+   共 5 題，畫的人輪流換；一筆畫完手指離開就鎖定，之後其他人打字猜（60 秒），
+   猜對的人 +10 分、畫的人 +5 分。題目只傳給畫的人，揭曉後全員可見。 */
+function hostOsPickWord(exclude){
+  var pool=OS_WORDS.filter(function(x){ return x.w!==exclude; });
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function hostStartOneStroke(){
+  clearHostTimers();
+  host.qIndex=0; host.chat=[]; host.answers={};
+  host.players.forEach(function(p){ p.total=0; p.scores=[]; p.nextReady=false; });
+  hostOsStartRound(0);
+}
+function hostOsStartRound(round){
+  clearHostTimers();
+  var connected=host.players.filter(function(p){return p.connected!==false;});
+  var drawer=connected[round%connected.length];
+  host.qIndex=round;
+  host.phase="onestroke";
+  host.os={ round:round, drawerId:drawer.id, stage:"drawing",
+            word:hostOsPickWord(host.os?host.os.word.w:""),
+            stroke:[], guesses:[], winnerId:null };
+  host.phaseDurMs=0; host.deadlineAt=0;
+  host.players.forEach(function(p){ p.nextReady=false; });
+  broadcast();
+}
+function hostOsChangeWord(playerId){
+  if(!isHost||host.phase!=="onestroke"||!host.os) return;
+  var o=host.os;
+  if(playerId!==o.drawerId||o.stage!=="drawing"||o.stroke.length>0) return;
+  o.word=hostOsPickWord(o.word.w);
+  broadcast();
+}
+function hostOsStroke(playerId,points,done){
+  if(!isHost||host.phase!=="onestroke"||!host.os) return;
+  var o=host.os;
+  if(playerId!==o.drawerId||o.stage!=="drawing") return;
+  if(Array.isArray(points)){
+    o.stroke=points.slice(0,2500).filter(function(pt){
+      return Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1]);
+    }).map(function(pt){
+      return [Math.round(clamp(pt[0],0,1)*1000)/1000, Math.round(clamp(pt[1],0,1)*1000)/1000];
+    });
+  }
+  if(done){
+    if(o.stroke.length<2){ broadcast(); return; }
+    o.stage="guessing";
+    host.phaseDurMs=60000;
+    host.deadlineAt=Date.now()+60000;
+    clearHostTimers();
+    hostLater(function(){ hostOsReveal(null); },60000);
+  }
+  broadcast();
+}
+function hostOsGuess(playerId,text){
+  if(!isHost||host.phase!=="onestroke"||!host.os) return;
+  var o=host.os;
+  if(o.stage!=="guessing"||playerId===o.drawerId) return;
+  var p=null;
+  host.players.forEach(function(x){ if(x.id===playerId) p=x; });
+  if(!p||p.connected===false) return;
+  var guess=String(text==null?"":text).replace(/\s+/g,"").slice(0,12);
+  if(!guess) return;
+  var right=guess===o.word.w||o.word.a.indexOf(guess)>=0;
+  o.guesses.push({playerId:p.id,name:p.name,text:guess,right:right});
+  if(right){ hostOsReveal(p.id); return; }
+  broadcast();
+}
+function hostOsReveal(winnerId){
+  if(!isHost||host.phase!=="onestroke"||!host.os) return;
+  var o=host.os;
+  if(o.stage==="reveal") return;
+  clearHostTimers();
+  o.stage="reveal";
+  o.winnerId=winnerId||null;
+  host.phaseDurMs=0; host.deadlineAt=0;
+  host.players.forEach(function(p){
+    var pts=0;
+    if(winnerId&&p.id===winnerId) pts=10;
+    else if(winnerId&&p.id===o.drawerId) pts=5;
+    p.scores[o.round]=pts;
+    p.total=(p.total||0)+pts;
+    p.nextReady=false;
+  });
+  broadcast();
+}
+function hostOsAdvance(){
+  if(!isHost||host.phase!=="onestroke"||!host.os||host.os.stage!=="reveal") return;
+  if(host.os.round>=4){
+    host.phase="final";
+    var rows=host.players.map(function(p){
+      return {playerId:p.id,name:p.name,total:p.total||0,scores:(p.scores||[]).slice(),
+              connected:p.connected!==false};
+    });
+    rows.sort(function(a,b){ return b.total-a.total; });
+    host.results=rows;
+    host.os=null;
+    broadcast();
+  }else{
+    hostOsStartRound(host.os.round+1);
+  }
 }
 function hostCountdown(ms){
   clearHostTimers();
@@ -835,11 +1044,13 @@ function hostAdvance(){
   }
 }
 function hostCheckNextReady(){
-  if(!isHost||host.phase!=="reveal") return;
+  if(!isHost) return;
+  var inReveal=host.phase==="reveal"||(host.phase==="onestroke"&&host.os&&host.os.stage==="reveal");
+  if(!inReveal) return;
   /* 全員（包含房主）都按下一題才跳；已離線的不擋，免得卡住 */
   var connected=host.players.filter(function(p){ return p.connected!==false; });
   if(connected.length>0 && connected.every(function(p){return p.nextReady;})){
-    hostAdvance();
+    if(host.phase==="onestroke") hostOsAdvance(); else hostAdvance();
   }
 }
 function hostAddChat(playerId,text,qIndex){
@@ -862,7 +1073,7 @@ function hostAddChat(playerId,text,qIndex){
 function hostBackToWaiting(){
   if(!isHost) return;
   clearHostTimers();
-  host.phase="waiting"; host.qIndex=0; host.answers={}; host.results=null; host.chat=[];
+  host.phase="waiting"; host.qIndex=0; host.answers={}; host.results=null; host.chat=[]; host.os=null;
   host.players.forEach(function(p){ p.ready=false; p.nextReady=false; p.total=0; p.scores=[]; });
   broadcast();
 }
@@ -893,7 +1104,13 @@ function hostHandleMessage(playerId,msg){
     broadcast();
   }
   else if(msg.type==="answer"){ hostRecordAnswer(playerId,msg.hex,msg.touched,msg.locked); }
-  else if(msg.type==="nextReady"&&host.phase==="reveal"){
+  else if(msg.type==="osStroke"){ hostOsStroke(playerId,msg.points,msg.done); }
+  else if(msg.type==="osGuess"){ hostOsGuess(playerId,msg.text); }
+  else if(msg.type==="osChangeWord"){ hostOsChangeWord(playerId); }
+  else if(msg.type==="osGiveUp"){
+    if(host.phase==="onestroke"&&host.os&&playerId===host.os.drawerId) hostOsReveal(null);
+  }
+  else if(msg.type==="nextReady"&&(host.phase==="reveal"||(host.phase==="onestroke"&&host.os&&host.os.stage==="reveal"))){
     /* 只認當題的準備訊號，上一題晚到的不算進這一題的人數 */
     if(typeof msg.qIndex==="number"&&msg.qIndex!==host.qIndex) return;
     p.nextReady=true; broadcast(); hostCheckNextReady();
@@ -927,6 +1144,10 @@ function hostPlayerLeft(playerId){
     if(pending.length===0){ clearHostTimers(); hostLater(function(){hostFinalizeQuestion();},500); }
   }
   if(host.phase==="reveal") hostCheckNextReady();
+  if(host.phase==="onestroke"&&host.os){
+    if(playerId===host.os.drawerId&&host.os.stage!=="reveal") hostOsReveal(null);
+    else if(host.os.stage==="reveal") hostCheckNextReady();
+  }
 }
 /* ============ 連線（PeerJS 公共 broker） ============ */
 function peerAvailable(){ return typeof window.Peer==="function"; }
@@ -958,6 +1179,7 @@ function startSolo(name){
   solo=true; isHost=true; roomCode="SOLO";
   myName=name||"我"; myId="solo-host";
   host=newHostData();
+  host.mode="palette";
   hostAddPlayer(myId,myName,true).ready=true;
   hostStartGame();
 }
@@ -1087,7 +1309,7 @@ function applyState(st){
   roomCode=st.room||roomCode;
   phaseDurMs=st.durMs||0;
   deadlineLocal=Date.now()+(st.endsInMs||0);
-  var key=st.phase+"|"+st.qIndex;
+  var key=st.phase+"|"+st.qIndex+(st.os?"|"+st.os.stage+"|"+st.os.round+"|"+(st.os.word||""):"");
   if(st.phase==="question"&&pickerQIndex!==st.qIndex){
     pickerQIndex=st.qIndex;
     picker={h:Math.floor(Math.random()*360),s:0.55,v:0.85,touched:false,submitted:false};
@@ -1127,6 +1349,10 @@ function tickTimer(){
       submitAnswer(false);
     }
   }
+  if(state.phase==="onestroke"&&state.os&&state.os.stage==="guessing"){
+    var onum=$("#osTimerNum");
+    if(onum) onum.textContent=String(Math.ceil(remain/1000));
+  }
 }
 function updateDynamicBits(){
   if(!state) return;
@@ -1138,6 +1364,27 @@ function updateDynamicBits(){
     var readyBtn=$("#readyBtn");
     var me=myPlayer();
     if(readyBtn&&me) readyBtn.textContent=me.ready?"取消準備":"我準備好了";
+    updateModeUi();
+  }
+  if(state.phase==="onestroke"&&state.os){
+    if(state.os.stage==="drawing"&&state.os.drawerId!==myId) osDrawStroke();
+    if(state.os.stage==="drawing"){
+      var stEl=$("#osStatus");
+      if(stEl&&state.os.drawerId!==myId&&state.os.stroke.length>1){
+        stEl.textContent="畫畫中…看他一筆畫完！";
+      }
+    }
+    if(state.os.stage==="guessing"){
+      var gEl=$("#osGuesses");
+      if(gEl) gEl.innerHTML=osGuessesHtml();
+    }
+    if(state.os.stage==="reveal"){
+      var nr2=$("#nextReadyHint"); if(nr2) nr2.textContent=nextReadyText();
+      var row2=$("#nextReadyRow"); if(row2) row2.innerHTML=nextReadyHtml();
+      var btn2=$("#nextBtn");
+      var meR2=myPlayer();
+      if(btn2&&meR2&&meR2.nextReady){ btn2.disabled=true; btn2.textContent="已準備，等待其他人…"; }
+    }
   }
   if(state.phase==="question"){
     var row=$("#answeredRow"); if(row) row.innerHTML=answeredHtml();
@@ -1199,14 +1446,20 @@ function chatHtml(){
 }
 /* ============ 畫面：大廳 ============ */
 var savedName="";
+function setHeader(title,subtitle){
+  var t=$("#pageTitle"), st=$("#pageSubtitle");
+  if(t) t.textContent=title;
+  if(st) st.textContent=subtitle;
+}
 function renderLobby(prefillCode){
   document.body.setAttribute("data-phase","lobby");
+  setHeader("童年調色盤","憑記憶調出熟悉的顏色 · 2～6 人一起玩");
   stopTimer();
   var code=prefillCode||"";
   app.innerHTML=
   '<section class="card">'
   +'<h2>一起玩調色對決</h2>'
-  +'<p class="hint">動漫、歐美動畫、遊戲角色混在一起出題，還加入烏龍派出所、探險活寶與飛哥與小佛的主要角色。角色同顏色的部位會全部被斜紋遮住，憑記憶調出它原本的顏色，越接近分數越高。題庫共 '+QUESTIONS.length+' 題，每場隨機抽 5 題。建立房間後把邀請連結傳給朋友，點開就能加入，2～6 人一起玩。</p>'
+  +'<p class="hint">動漫、歐美動畫、遊戲角色混在一起出題，還加入烏龍派出所、探險活寶與飛哥與小佛的主要角色。角色同顏色的部位會全部被斜紋遮住，憑記憶調出它原本的顏色，越接近分數越高。題庫共 '+QUESTIONS.length+' 題，每場隨機抽 5 題。建立或加入房間後，可以在房間裡選模式：童年調色盤或一筆到底。把邀請連結傳給朋友，點開就能加入，2～6 人一起玩。</p>'
   +'<label class="field" for="nameInput">你的暱稱</label>'
   +'<input type="text" id="nameInput" maxlength="10" placeholder="例如：小木" value="'+esc(savedName)+'" autocomplete="off" />'
   +'<div class="mt"><button class="btn btn-primary btn-block" id="createBtn" data-testid="create-room">建立房間，邀朋友來玩</button></div>'
@@ -1223,6 +1476,7 @@ function renderLobby(prefillCode){
   +'<li><span class="n">3</span><span>黑色或接近黑色的答案直接 0 分；沒選色就逾時也是 0 分，已選色逾時會自動送出但沒有速度加成。</span></li>'
   +'<li><span class="n">4</span><span>共 5 題，全房同一組題目、同一時間作答，總分最高的人獲勝。</span></li>'
   +'<li><span class="n">5</span><span>每題揭曉後，要全員都按「下一題」才會進下一題；等待的時候可以在揭曉畫面下方聊天，換題後聊天紀錄會清空。</span></li>'
+  +'<li><span class="n">6</span><span>進房間後房主可以改選「一筆到底」：輪流一筆畫完不能停手，其他人打字猜，猜對的人 +10 分、畫的人 +5 分，共 5 題。</span></li>'
   +'</ul></section>';
   function getName(){
     var v=($("#nameInput").value||"").trim().slice(0,10);
@@ -1254,6 +1508,45 @@ function inviteLink(){
   var base=location.href.split("#")[0];
   return base+"#room="+roomCode;
 }
+
+function modeName(mode){ return mode==="onestroke"?"一筆到底":"童年調色盤"; }
+function updateModeUi(){
+  if(!state) return;
+  var mode=state.mode||"palette";
+  var bp=$("#modePaletteBtn"), bo=$("#modeOneStrokeBtn");
+  if(bp){ bp.classList.toggle("selected",mode==="palette"); bp.setAttribute("aria-pressed",mode==="palette"?"true":"false"); }
+  if(bo){ bo.classList.toggle("selected",mode==="onestroke"); bo.setAttribute("aria-pressed",mode==="onestroke"?"true":"false"); }
+  var mh=$("#modeHint");
+  if(mh) mh.textContent=isHost
+    ? "你是房主，點選模式，全房都會同步。選好後等朋友進來，按開始遊戲。"
+    : "房主選模式中，目前選的是「"+modeName(mode)+"」，等房主按開始。";
+  var sb=$("#startBtn");
+  if(sb) sb.textContent="開始遊戲（"+modeName(mode)+"）";
+  setHeader(mode==="onestroke"?"一筆到底":"童年調色盤",
+            mode==="onestroke"?"一筆畫完，朋友來猜":"憑記憶調出熟悉的顏色 · 2～6 人一起玩");
+}
+function modeMenuHtml(){
+  var mode=(state&&state.mode)||"palette";
+  var dis=isHost?"":" disabled";
+  return '<section class="card"><h2>遊戲模式</h2>'
+  +'<p class="hint" id="modeHint"></p>'
+  +'<div class="mode-grid">'
+  +'<button class="mode-card palette'+(mode==="palette"?" selected":"")+'" id="modePaletteBtn" data-testid="mode-palette" aria-pressed="'+(mode==="palette")+'"'+dis+'>'
+  +'<span class="mode-check">已選</span>'
+  +'<span class="mode-art" aria-hidden="true"><span class="mode-dots">'
+  +'<i style="background:#e63946"></i><i style="background:#ffd23f"></i>'
+  +'<i style="background:#2a9d8f"></i><i style="background:#7c3aed"></i></span></span>'
+  +'<span class="mode-name">童年調色盤</span>'
+  +'<span class="mode-desc">憑記憶調出角色原本的顏色，越接近分數越高。5 題調色對決。</span></button>'
+  +'<button class="mode-card onestroke'+(mode==="onestroke"?" selected":"")+'" id="modeOneStrokeBtn" data-testid="mode-onestroke" aria-pressed="'+(mode==="onestroke")+'"'+dis+'>'
+  +'<span class="mode-check">已選</span>'
+  +'<span class="mode-art" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 62 62">'
+  +'<path d="M8 44 C18 14, 30 52, 40 22 C45 8, 52 14, 54 26" fill="none" stroke="#1d2a5e" stroke-width="5" stroke-linecap="round"/>'
+  +'<circle cx="8" cy="44" r="4.5" fill="#e63946" stroke="#1d2a5e" stroke-width="2.5"/></svg></span>'
+  +'<span class="mode-name">一筆到底</span>'
+  +'<span class="mode-desc">輪流一筆畫完不能停手，其他人打字猜，猜對加分。共 5 題。</span></button>'
+  +'</div></section>';
+}
 function renderWaiting(){
   var me=myPlayer();
   var link=inviteLink();
@@ -1268,6 +1561,7 @@ function renderWaiting(){
   +'<div class="mt"><button class="btn btn-sm" id="copyCodeBtn" data-testid="copy-code">複製房號 '+esc(roomCode)+'</button></div>'
   +'<p class="hint" style="margin:10px 0 0">如果朋友點連結沒辦法加入，請他先打開這個遊戲頁面，再輸入上面的房號加入。</p>'
   +'</section>'
+  +modeMenuHtml()
   +'<section class="card"><h2>玩家（<span id="playerCount">'+state.players.length+'</span> / 6）</h2>'
   +'<div class="players" id="playerList">'+playersHtml()+'</div>'
   +'<label class="field" for="renameInput">改暱稱</label>'
@@ -1275,11 +1569,16 @@ function renderWaiting(){
   +'<button class="btn btn-sm" id="renameBtn">更改</button></div>'
   +'<div class="row mt">'
   +'<button class="btn" id="readyBtn" data-testid="ready">'+(me&&me.ready?"取消準備":"我準備好了")+'</button>'
-  +(isHost?'<button class="btn btn-primary" id="startBtn" data-testid="start" '+(canStart()?"":"disabled")+'>開始遊戲</button>':"")
+  +(isHost?'<button class="btn btn-primary" id="startBtn" data-testid="start" '+(canStart()?"":"disabled")+'>開始遊戲（'+modeName(state.mode)+'）</button>':"")
   +'</div>'
   +'<p class="status-line" id="waitHint">'+esc(waitHintText())+'</p>'
   +'<div class="mt center"><button class="btn btn-sm" id="leaveBtn">離開房間</button></div>'
   +'</section>';
+  if(isHost){
+    $("#modePaletteBtn").addEventListener("click",function(){ hostSetMode("palette"); });
+    $("#modeOneStrokeBtn").addEventListener("click",function(){ hostSetMode("onestroke"); });
+  }
+  updateModeUi();
   $("#copyBtn").addEventListener("click",function(){
     var input=$("#inviteInput");
     function done(){ $("#copyHint").textContent="邀請連結已複製，傳給朋友吧！"; }
@@ -1556,13 +1855,250 @@ function renderFinal(){
   if(waiting) waiting.addEventListener("click",function(){ hostBackToWaiting(); });
   $("#leaveBtn").addEventListener("click",leaveRoom);
 }
+
+/* ============ 畫面：一筆到底（房間多人版） ============
+   題目隨機出一個詞，輪到的畫者一筆畫完：手指（或滑鼠）一離開畫布就完成鎖定，
+   不能補第二筆。畫的過程即時同步給房間裡所有人，完成後其他人打字猜（60 秒），
+   猜對的人 +10 分、畫的人 +5 分，共 5 題。 */
+var OS_WORDS=[
+ {w:"企鵝",a:[]},{w:"貓咪",a:["貓"]},{w:"香蕉",a:[]},{w:"雨傘",a:["傘"]},
+ {w:"腳踏車",a:["自行車","單車"]},{w:"飛機",a:[]},{w:"城堡",a:[]},{w:"章魚",a:[]},
+ {w:"冰淇淋",a:[]},{w:"太陽眼鏡",a:["墨鏡"]},{w:"烏龜",a:["龜"]},{w:"恐龍",a:[]},
+ {w:"蘋果",a:[]},{w:"火箭",a:[]},{w:"鯨魚",a:["鯨"]},{w:"蝴蝶",a:[]},
+ {w:"漢堡",a:["漢堡包"]},{w:"雪人",a:[]},{w:"燈塔",a:[]},{w:"吉他",a:[]},
+ {w:"帆船",a:["船"]},{w:"貓頭鷹",a:[]},{w:"草莓",a:[]},{w:"機器人",a:[]},
+ {w:"熱氣球",a:[]},{w:"長頸鹿",a:[]},{w:"螃蟹",a:["蟹"]},{w:"蛋糕",a:[]},
+ {w:"大象",a:["象"]},{w:"雲朵",a:["雲"]},{w:"鑰匙",a:[]},{w:"眼鏡",a:[]},
+ {w:"西瓜",a:[]},{w:"火車",a:[]},{w:"月亮",a:["月"]},{w:"花朵",a:["花"]},
+ {w:"魚",a:[]},{w:"鳥",a:["小鳥"]},{w:"樹",a:["大樹"]},{w:"房子",a:["屋子","家"]}
+];
+
+var osLocalPoints=[], osDrawing=false, osLastSendAt=0;
+function osGuessesHtml(){
+  var o=state&&state.os;
+  if(!o||!o.guesses.length) return "";
+  return o.guesses.map(function(g){
+    return '<span class="os-chip'+(g.right?" right":"")+'">'+esc(g.name)+"："+esc(g.text)+(g.right?" ✓":" ✕")+"</span>";
+  }).join("");
+}
+function osPlayersHtml(){
+  var o=state.os;
+  return state.players.map(function(pl){
+    var role=pl.id===o.drawerId?"（畫）":"（猜）";
+    if(!pl.connected) role="（離線）";
+    return '<span class="os-player">'+avatarHtml(pl,24)+esc(pl.name)+(pl.id===myId?"（你）":"")+role
+      +'<b>'+(pl.total||0)+' 分</b></span>';
+  }).join("");
+}
+function osDrawStroke(){
+  var canvas=$("#osCanvas");
+  if(!canvas||!state||!state.os) return;
+  var r=canvas.getBoundingClientRect();
+  if(r.width<10||r.height<10) return;
+  var dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(r.width*dpr);
+  canvas.height=Math.round(r.height*dpr);
+  var ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineWidth=7; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.strokeStyle="#1d2a5e"; ctx.fillStyle="#1d2a5e";
+  var pts=(osDrawing&&osLocalPoints.length)?osLocalPoints:state.os.stroke;
+  if(!pts||!pts.length) return;
+  ctx.beginPath();
+  ctx.arc(pts[0][0]*r.width,pts[0][1]*r.height,3.5,0,Math.PI*2);
+  ctx.fill();
+  if(pts.length>1){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0]*r.width,pts[0][1]*r.height);
+    for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i][0]*r.width,pts[i][1]*r.height);
+    ctx.stroke();
+  }
+}
+function osSendStroke(done){
+  if(isHost) hostOsStroke(myId,osLocalPoints,done);
+  else sendToHost({type:"osStroke",points:osLocalPoints,done:!!done});
+}
+function renderOneStrokeRoom(){
+  var o=state.os;
+  if(!o){ app.innerHTML='<section class="card center"><div class="spin"></div></section>'; return; }
+  setHeader("一筆到底","一筆畫完，朋友來猜");
+  var meDrawer=o.drawerId===myId;
+  var drawer=playerById(o.drawerId);
+  var isLast=o.round>=4;
+  var wordLabel, wordText, rule, status, statusCls="os-status";
+  if(o.stage==="drawing"){
+    if(meDrawer){
+      wordLabel="題目（只有你看得到）"; wordText=o.word||"？？？";
+      rule='用<span class="warn">一筆</span>把它畫出來，手指一離開就完成，不能補第二筆！';
+      status="按住畫布開始畫，畫完放開就好";
+    }else{
+      wordLabel="輪到 "+drawer.name+" 畫"; wordText="？？？";
+      rule="看他一筆畫完，畫完就換你們打字猜！";
+      status=o.stroke.length>1?"畫畫中…看他一筆畫完！":"等 "+drawer.name+" 開始畫…";
+    }
+  }else if(o.stage==="guessing"){
+    if(meDrawer){
+      wordLabel="題目（只有你看得到）"; wordText=o.word||"？？？";
+      rule="你畫完了！等朋友打字猜，猜對你也 +5 分。";
+      status="等朋友猜…剩下 <span id=\"osTimerNum\">60</span> 秒";
+    }else{
+      wordLabel="猜猜看，他畫的是什麼？"; wordText="？？？";
+      rule="打字猜，猜對 +10 分！剩下 <span id=\"osTimerNum\">60</span> 秒";
+      status="完成了！這一筆鎖定了，快打字猜。";
+      statusCls="os-status done";
+    }
+  }else{
+    wordLabel="答案揭曉"; wordText=o.word||"？？？";
+    if(o.winnerId){
+      var winner=playerById(o.winnerId);
+      rule=esc(winner.name)+" 猜對了！+10 分，畫的 "+esc(drawer.name)+" +5 分";
+      status="猜對了！";
+      statusCls="os-status done";
+    }else{
+      rule="沒有人猜對，這題大家都沒分。";
+      status="答案是「"+esc(o.word||"")+"」";
+      statusCls="os-status hot";
+    }
+  }
+  /* 猜的人提示：幾個字（？的數量跟著字數走），畫的人和揭曉不顯示 */
+  var hintHtml="";
+  if(!meDrawer&&o.stage!=="reveal"&&o.wordLen>0){
+    wordText="";
+    for(var hi=0;hi<o.wordLen;hi++) wordText+="？";
+    hintHtml='<span class="os-hint" data-testid="os-hint">提示：'+o.wordLen+' 個字</span>';
+  }
+  var controls="";
+  if(o.stage==="drawing"&&meDrawer){
+    controls='<div class="row mt">'
+      +'<button class="btn" id="osChangeBtn" data-testid="os-change">換一題</button>'
+      +'<button class="btn" id="osGiveUpBtn" data-testid="os-giveup">放棄這題</button></div>';
+  }else if(o.stage==="guessing"&&!meDrawer){
+    controls='<div class="os-guess show">'
+      +'<label class="field" for="osGuessInput">他畫的是什麼？</label>'
+      +'<form class="chat-form" id="osGuessForm">'
+      +'<input type="text" id="osGuessInput" data-testid="os-guess-input" maxlength="12" placeholder="打字猜猜看'+(o.wordLen>0?"（"+o.wordLen+" 個字）":"")+'" autocomplete="off" enterkeyhint="send" />'
+      +'<button class="btn btn-purple" type="submit" data-testid="os-guess-submit">送出</button></form>'
+      +'<div class="os-guesses" id="osGuesses">'+osGuessesHtml()+'</div></div>';
+  }else if(o.stage==="guessing"&&meDrawer){
+    controls='<div class="os-guesses" id="osGuesses" style="justify-content:center">'+osGuessesHtml()+'</div>'
+      +'<div class="mt center"><button class="btn btn-sm" id="osGiveUpBtn" data-testid="os-giveup">公布答案（放棄這題）</button></div>';
+  }else if(o.stage==="reveal"){
+    var me=myPlayer();
+    controls='<div class="os-guesses" style="justify-content:center">'+osGuessesHtml()+'</div>'
+      +'<div class="answered-row" id="nextReadyRow" style="margin-top:12px">'+nextReadyHtml()+'</div>'
+      +'<button class="btn btn-primary btn-block" id="nextBtn" data-testid="next" '+(me&&me.nextReady?"disabled":"")+'>'
+      +(me&&me.nextReady?"已準備，等待其他人…":(isLast?"我準備好，看結算":"我準備好，下一題"))+'</button>'
+      +'<p class="status-line" id="nextReadyHint">'+esc(nextReadyText())+'</p>';
+  }
+  app.innerHTML=
+  '<section class="card">'
+  +'<div class="os-top"><span class="q-badge">一筆到底 · 第 '+(o.round+1)+' / 5 題</span><span class="spacer"></span>'
+  +'<span class="os-score">畫：'+esc(drawer.name)+'</span></div>'
+  +'<p class="os-word"><span>'+esc(wordLabel)+'</span>'+hintHtml+'<b>'+esc(wordText)+'</b></p>'
+  +'<p class="os-rule">'+rule+'</p>'
+  +'<div class="os-canvas-wrap"><canvas id="osCanvas" data-testid="os-canvas" aria-label="一筆到底畫布"'
+  +(o.stage!=="drawing"||!meDrawer?' class="locked"':"")+'></canvas></div>'
+  +'<p class="'+statusCls+'" id="osStatus">'+status+'</p>'
+  +controls
+  +'<div class="os-players">'+osPlayersHtml()+'</div>'
+  +'<div class="mt center"><button class="btn btn-sm" id="osLeaveBtn">離開房間</button></div>'
+  +'</section>';
+  osDrawing=false; osLocalPoints=[];
+  osDrawStroke();
+  tickTimer();
+  var canvas=$("#osCanvas");
+  if(o.stage==="drawing"&&meDrawer){
+    canvas.addEventListener("pointerdown",function(e){
+      if(osDrawing||osLocalPoints.length) return;
+      e.preventDefault();
+      osDrawing=true;
+      try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+      var r=canvas.getBoundingClientRect();
+      osLocalPoints=[[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]];
+      osDrawStroke();
+      var stEl=$("#osStatus");
+      if(stEl){ stEl.textContent="畫畫中…不要放開，一放開就完成！"; stEl.className="os-status hot"; }
+      var ch=$("#osChangeBtn"); if(ch) ch.disabled=true;
+      var gu=$("#osGiveUpBtn"); if(gu) gu.disabled=true;
+      osLastSendAt=Date.now();
+      osSendStroke(false);
+    });
+    canvas.addEventListener("pointermove",function(e){
+      if(!osDrawing) return;
+      e.preventDefault();
+      var r=canvas.getBoundingClientRect();
+      var pt=[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)];
+      var last=osLocalPoints[osLocalPoints.length-1];
+      if(last&&Math.abs(pt[0]-last[0])<0.003&&Math.abs(pt[1]-last[1])<0.003) return;
+      osLocalPoints.push(pt);
+      osDrawStroke();
+      var now=Date.now();
+      if(now-osLastSendAt>=90){ osLastSendAt=now; osSendStroke(false); }
+    });
+    function finishStroke(){
+      if(!osDrawing) return;
+      osDrawing=false;
+      if(osLocalPoints.length<2){
+        osLocalPoints=[];
+        osDrawStroke();
+        osSendStroke(false);
+        var stEl=$("#osStatus");
+        if(stEl){ stEl.textContent="太短了，按住畫布畫一筆，畫完再放開"; stEl.className="os-status hot"; }
+        var ch=$("#osChangeBtn"); if(ch) ch.disabled=false;
+        var gu=$("#osGiveUpBtn"); if(gu) gu.disabled=false;
+        return;
+      }
+      osSendStroke(true);
+    }
+    canvas.addEventListener("pointerup",function(e){ e.preventDefault(); finishStroke(); });
+    canvas.addEventListener("pointercancel",function(){ finishStroke(); });
+    canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+    var changeBtn=$("#osChangeBtn");
+    if(changeBtn) changeBtn.addEventListener("click",function(){
+      if(isHost) hostOsChangeWord(myId);
+      else sendToHost({type:"osChangeWord"});
+    });
+  }
+  var giveUpBtn=$("#osGiveUpBtn");
+  if(giveUpBtn) giveUpBtn.addEventListener("click",function(){
+    if(isHost) hostOsReveal(null);
+    else sendToHost({type:"osGiveUp"});
+  });
+  var guessForm=$("#osGuessForm");
+  if(guessForm) guessForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var input=$("#osGuessInput");
+    var text=(input.value||"").trim();
+    if(!text) return;
+    input.value="";
+    if(isHost) hostOsGuess(myId,text);
+    else sendToHost({type:"osGuess",text:text});
+    input.focus();
+  });
+  var nextBtn=$("#nextBtn");
+  if(nextBtn) nextBtn.addEventListener("click",function(){
+    if(isHost){
+      host.players.forEach(function(pl){ if(pl.id===myId) pl.nextReady=true; });
+      broadcast(); hostCheckNextReady();
+    }else{
+      sendToHost({type:"nextReady",qIndex:state.qIndex});
+      nextBtn.disabled=true; nextBtn.textContent="已準備，等待其他人…";
+    }
+  });
+  $("#osLeaveBtn").addEventListener("click",leaveRoom);
+}
 function renderPhase(){
   if(!state){ renderLobby(); return; }
   document.body.setAttribute("data-phase",state.phase);
+  if(state.phase!=="waiting"&&state.phase!=="onestroke"){
+    setHeader(state.mode==="onestroke"?"一筆到底":"童年調色盤",
+              state.mode==="onestroke"?"一筆畫完，朋友來猜":"憑記憶調出熟悉的顏色 · 2～6 人一起玩");
+  }
   if(state.phase==="waiting") renderWaiting();
   else if(state.phase==="countdown") renderCountdown();
   else if(state.phase==="question") renderQuestion();
   else if(state.phase==="reveal") renderReveal();
+  else if(state.phase==="onestroke") renderOneStrokeRoom();
   else if(state.phase==="final") renderFinal();
 }
 /* ============ 啟動：邀請連結自動加入 ============ */
