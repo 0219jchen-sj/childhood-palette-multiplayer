@@ -336,6 +336,22 @@
     border:2.5px solid var(--ink);border-radius:999px;padding:3px 13px 3px 4px;background:#fff;}
   .os-player .avatar{width:24px;height:24px;font-size:12px;border-width:2px;}
   .os-player b{color:var(--purple);font-size:15px;}
+  /* 一筆到底選題：隨機抽好的題目直接顯示，與自己打字出題兩個選項並列（取代畫布位置，一屏放下） */
+  .os-choose{border:3px dashed rgba(29,42,94,.4);border-radius:18px;background:#fff;
+    padding:14px 14px 12px;}
+  .os-option-label{font-weight:900;font-size:14px;margin:0 0 7px;}
+  .os-candidate{
+    text-align:center;border:3px solid var(--line);border-radius:16px;background:var(--purple-soft);
+    padding:10px 12px 12px;box-shadow:3px 3px 0 var(--ink);
+  }
+  .os-candidate-word{display:block;font-size:clamp(30px,9vw,38px);font-weight:900;color:var(--purple);
+    letter-spacing:.14em;line-height:1.2;margin:0 0 9px;}
+  .os-choose .btn-block{min-height:52px;font-size:18px;}
+  .os-choose .divider{margin:13px 0 11px;}
+  .os-choose .chat-form input[type="text"]{font-size:17px;text-align:center;letter-spacing:.08em;}
+  .os-choose-note{text-align:center;font-weight:800;font-size:13px;color:var(--ink-soft);
+    margin:10px 0 0;line-height:1.5;}
+  .os-choose-note.err{color:var(--red);}
   @media (max-width:600px){
     body[data-phase="onestroke"] .wrap{padding-bottom:10px;}
     body[data-phase="onestroke"] header.top{margin:0 0 7px;}
@@ -802,9 +818,12 @@ function publicState(forId){
   if(host.phase==="onestroke"&&host.os){
     var o=host.os;
     st.os={ round:o.round, totalRounds:5, drawerId:o.drawerId, stage:o.stage,
-      /* 題目只有畫的人看得到，揭曉後全員可見；猜的人只給字數提示 */
-      word:(forId===o.drawerId||o.stage==="reveal")?o.word.w:null,
-      wordLen:o.word.w.length,
+      /* 題目只有畫的人看得到，揭曉後全員可見；猜的人只給字數提示。
+         選題階段（choosing）隨機抽好的候選題直接顯示給畫者看（candidate），
+         但只傳給畫者本人；其他人 word 為 null、字數 0，不外洩 */
+      candidate:(o.stage==="choosing"&&forId===o.drawerId&&o.candidate)?o.candidate.w:null,
+      word:(o.word&&(forId===o.drawerId||o.stage==="reveal"))?o.word.w:null,
+      wordLen:o.word?Array.from(o.word.w).length:0,
       stroke:o.stroke, guesses:o.guesses.slice(-20), winnerId:o.winnerId||null };
   }
   if(q && (host.phase==="question"||host.phase==="reveal")){
@@ -854,7 +873,8 @@ function hostStartGame(){
 }
 
 /* ============ 一筆到底（房間多人版，房主權威） ============
-   共 5 題，畫的人輪流換；一筆畫完手指離開就鎖定，之後其他人打字猜（60 秒），
+   共 5 題，畫的人輪流換；每題先由畫者選題（隨機抽好的題目直接顯示，或自己打字出題），
+   一筆畫完手指離開就鎖定，之後其他人打字猜（60 秒），
    猜對的人 +10 分、畫的人 +5 分。題目只傳給畫的人，揭曉後全員可見。 */
 function hostOsPickWord(exclude){
   var pool=OS_WORDS.filter(function(x){ return x.w!==exclude; });
@@ -870,20 +890,45 @@ function hostOsStartRound(round){
   clearHostTimers();
   var connected=host.players.filter(function(p){return p.connected!==false;});
   var drawer=connected[round%connected.length];
+  var prevWord=(host.os&&host.os.word)?host.os.word.w:"";
   host.qIndex=round;
   host.phase="onestroke";
-  host.os={ round:round, drawerId:drawer.id, stage:"drawing",
-            word:hostOsPickWord(host.os?host.os.word.w:""),
+  /* 每題先進選題階段：先隨機抽好一題直接顯示給畫者看，
+     畫者用這題、或自己打字出題，選好才開始畫 */
+  host.os={ round:round, drawerId:drawer.id, stage:"choosing",
+            word:null, candidate:hostOsPickWord(prevWord), prevWord:prevWord,
             stroke:[], guesses:[], winnerId:null };
   host.phaseDurMs=0; host.deadlineAt=0;
   host.players.forEach(function(p){ p.nextReady=false; });
   broadcast();
 }
+function hostOsChooseWord(playerId,mode,text){
+  if(!isHost||host.phase!=="onestroke"||!host.os) return;
+  var o=host.os;
+  if(playerId!==o.drawerId||o.stage!=="choosing") return;
+  if(mode==="custom"){
+    /* 自己出題：去掉空白、最多 8 個字；猜對判定就用這串文字 */
+    var clean=Array.from(String(text==null?"":text).replace(/\s+/g,"")).slice(0,8).join("");
+    if(!clean) return;
+    o.word={w:clean,a:[],custom:true};
+  }else{
+    /* 用選題頁上已經顯示出來的那題，不再重抽 */
+    o.word=o.candidate||hostOsPickWord(o.prevWord||"");
+  }
+  o.candidate=null;
+  o.stage="drawing";
+  o.stroke=[]; o.guesses=[];
+  broadcast();
+}
 function hostOsChangeWord(playerId){
+  /* 還沒開始畫時「重新選題」：回到選題階段，重新隨機抽一題顯示，或改自己出題 */
   if(!isHost||host.phase!=="onestroke"||!host.os) return;
   var o=host.os;
   if(playerId!==o.drawerId||o.stage!=="drawing"||o.stroke.length>0) return;
-  o.word=hostOsPickWord(o.word.w);
+  if(o.word) o.prevWord=o.word.w;
+  o.word=null;
+  o.candidate=hostOsPickWord(o.prevWord||"");
+  o.stage="choosing";
   broadcast();
 }
 function hostOsStroke(playerId,points,done){
@@ -1106,6 +1151,7 @@ function hostHandleMessage(playerId,msg){
   else if(msg.type==="answer"){ hostRecordAnswer(playerId,msg.hex,msg.touched,msg.locked); }
   else if(msg.type==="osStroke"){ hostOsStroke(playerId,msg.points,msg.done); }
   else if(msg.type==="osGuess"){ hostOsGuess(playerId,msg.text); }
+  else if(msg.type==="osChooseWord"){ hostOsChooseWord(playerId,msg.mode,msg.text); }
   else if(msg.type==="osChangeWord"){ hostOsChangeWord(playerId); }
   else if(msg.type==="osGiveUp"){
     if(host.phase==="onestroke"&&host.os&&playerId===host.os.drawerId) hostOsReveal(null);
@@ -1476,7 +1522,7 @@ function renderLobby(prefillCode){
   +'<li><span class="n">3</span><span>黑色或接近黑色的答案直接 0 分；沒選色就逾時也是 0 分，已選色逾時會自動送出但沒有速度加成。</span></li>'
   +'<li><span class="n">4</span><span>共 5 題，全房同一組題目、同一時間作答，總分最高的人獲勝。</span></li>'
   +'<li><span class="n">5</span><span>每題揭曉後，要全員都按「下一題」才會進下一題；等待的時候可以在揭曉畫面下方聊天，換題後聊天紀錄會清空。</span></li>'
-  +'<li><span class="n">6</span><span>進房間後房主可以改選「一筆到底」：輪流一筆畫完不能停手，其他人打字猜，猜對的人 +10 分、畫的人 +5 分，共 5 題。</span></li>'
+  +'<li><span class="n">6</span><span>進房間後房主可以改選「一筆到底」：每題畫的人可以用隨機抽好、直接顯示出來的題目，或自己打字出題，一筆畫完不能停手，其他人打字猜，猜對的人 +10 分、畫的人 +5 分，共 5 題。</span></li>'
   +'</ul></section>';
   function getName(){
     var v=($("#nameInput").value||"").trim().slice(0,10);
@@ -1544,7 +1590,7 @@ function modeMenuHtml(){
   +'<path d="M8 44 C18 14, 30 52, 40 22 C45 8, 52 14, 54 26" fill="none" stroke="#1d2a5e" stroke-width="5" stroke-linecap="round"/>'
   +'<circle cx="8" cy="44" r="4.5" fill="#e63946" stroke="#1d2a5e" stroke-width="2.5"/></svg></span>'
   +'<span class="mode-name">一筆到底</span>'
-  +'<span class="mode-desc">輪流一筆畫完不能停手，其他人打字猜，猜對加分。共 5 題。</span></button>'
+  +'<span class="mode-desc">輪流畫：用隨機抽好的題目或自己出題，一筆畫完不能停手，其他人打字猜。共 5 題。</span></button>'
   +'</div></section>';
 }
 function renderWaiting(){
@@ -1857,7 +1903,7 @@ function renderFinal(){
 }
 
 /* ============ 畫面：一筆到底（房間多人版） ============
-   題目隨機出一個詞，輪到的畫者一筆畫完：手指（或滑鼠）一離開畫布就完成鎖定，
+   每題畫者先選題（隨機抽好的題目直接顯示，或自己打字出題），再一筆畫完：手指（或滑鼠）一離開畫布就完成鎖定，
    不能補第二筆。畫的過程即時同步給房間裡所有人，完成後其他人打字猜（60 秒），
    猜對的人 +10 分、畫的人 +5 分，共 5 題。 */
 var OS_WORDS=[
@@ -1926,7 +1972,17 @@ function renderOneStrokeRoom(){
   var drawer=playerById(o.drawerId);
   var isLast=o.round>=4;
   var wordLabel, wordText, rule, status, statusCls="os-status";
-  if(o.stage==="drawing"){
+  if(o.stage==="choosing"){
+    if(meDrawer){
+      wordLabel="輪到你畫了"; wordText="先選題目";
+      rule="用隨機抽好的題目，或自己打字出題，選好就開始畫！";
+      status="題目只有你看得到，朋友只會看到幾個字";
+    }else{
+      wordLabel="輪到 "+drawer.name+" 出題"; wordText="？？？";
+      rule="等他選好題目，選好就開始一筆畫！";
+      status="等 "+esc(drawer.name)+" 選題目…";
+    }
+  }else if(o.stage==="drawing"){
     if(meDrawer){
       wordLabel="題目（只有你看得到）"; wordText=o.word||"？？？";
       rule='用<span class="warn">一筆</span>把它畫出來，手指一離開就完成，不能補第二筆！';
@@ -1934,7 +1990,7 @@ function renderOneStrokeRoom(){
     }else{
       wordLabel="輪到 "+drawer.name+" 畫"; wordText="？？？";
       rule="看他一筆畫完，畫完就換你們打字猜！";
-      status=o.stroke.length>1?"畫畫中…看他一筆畫完！":"等 "+drawer.name+" 開始畫…";
+      status=o.stroke.length>1?"畫畫中…看他一筆畫完！":"等 "+esc(drawer.name)+" 開始畫…";
     }
   }else if(o.stage==="guessing"){
     if(meDrawer){
@@ -1948,8 +2004,12 @@ function renderOneStrokeRoom(){
       statusCls="os-status done";
     }
   }else{
-    wordLabel="答案揭曉"; wordText=o.word||"？？？";
-    if(o.winnerId){
+    wordLabel="答案揭曉"; wordText=o.word||"（還沒出題）";
+    if(!o.word){
+      rule="這一題還沒出題就結束了，大家都沒分。";
+      status="跳過這一題";
+      statusCls="os-status hot";
+    }else if(o.winnerId){
       var winner=playerById(o.winnerId);
       rule=esc(winner.name)+" 猜對了！+10 分，畫的 "+esc(drawer.name)+" +5 分";
       status="猜對了！";
@@ -1968,9 +2028,27 @@ function renderOneStrokeRoom(){
     hintHtml='<span class="os-hint" data-testid="os-hint">提示：'+o.wordLen+' 個字</span>';
   }
   var controls="";
-  if(o.stage==="drawing"&&meDrawer){
+  var middleHtml='<div class="os-canvas-wrap"><canvas id="osCanvas" data-testid="os-canvas" aria-label="一筆到底畫布"'
+    +(o.stage!=="drawing"||!meDrawer?' class="locked"':"")+'></canvas></div>';
+  if(o.stage==="choosing"&&meDrawer){
+    /* 兩個選項並列：隨機抽好的題目直接顯示出來（點了就畫這題），或自己打字出題 */
+    middleHtml='<div class="os-choose" data-testid="os-choose">'
+      +'<p class="os-option-label">選項一：隨機抽好的題目</p>'
+      +'<div class="os-candidate">'
+      +'<span class="os-candidate-word" data-testid="os-candidate-word">'+esc(o.candidate||"？？？")+'</span>'
+      +'<button class="btn btn-teal btn-block" id="osRandomBtn" data-testid="os-choose-random">就畫這題</button>'
+      +'</div>'
+      +'<div class="divider">或</div>'
+      +'<label class="field" for="osCustomInput">選項二：自己打字出題</label>'
+      +'<form class="chat-form" id="osCustomForm">'
+      +'<input type="text" id="osCustomInput" data-testid="os-custom-input" maxlength="8" placeholder="例如：奶茶" autocomplete="off" enterkeyhint="done" />'
+      +'<button class="btn btn-purple" type="submit" data-testid="os-custom-submit">用我打的題畫</button></form>'
+      +'<p class="os-choose-note" id="osChooseNote">自己出題最多 8 個字，朋友只看得到字數提示。</p>'
+      +'</div>';
+    controls='<div class="mt center"><button class="btn btn-sm" id="osGiveUpBtn" data-testid="os-giveup">放棄這題</button></div>';
+  }else if(o.stage==="drawing"&&meDrawer){
     controls='<div class="row mt">'
-      +'<button class="btn" id="osChangeBtn" data-testid="os-change">換一題</button>'
+      +'<button class="btn" id="osChangeBtn" data-testid="os-change">重新選題</button>'
       +'<button class="btn" id="osGiveUpBtn" data-testid="os-giveup">放棄這題</button></div>';
   }else if(o.stage==="guessing"&&!meDrawer){
     controls='<div class="os-guess show">'
@@ -1996,8 +2074,7 @@ function renderOneStrokeRoom(){
   +'<span class="os-score">畫：'+esc(drawer.name)+'</span></div>'
   +'<p class="os-word"><span>'+esc(wordLabel)+'</span>'+hintHtml+'<b>'+esc(wordText)+'</b></p>'
   +'<p class="os-rule">'+rule+'</p>'
-  +'<div class="os-canvas-wrap"><canvas id="osCanvas" data-testid="os-canvas" aria-label="一筆到底畫布"'
-  +(o.stage!=="drawing"||!meDrawer?' class="locked"':"")+'></canvas></div>'
+  +middleHtml
   +'<p class="'+statusCls+'" id="osStatus">'+status+'</p>'
   +controls
   +'<div class="os-players">'+osPlayersHtml()+'</div>'
@@ -2059,6 +2136,25 @@ function renderOneStrokeRoom(){
       else sendToHost({type:"osChangeWord"});
     });
   }
+  var randomBtn=$("#osRandomBtn");
+  if(randomBtn) randomBtn.addEventListener("click",function(){
+    if(isHost) hostOsChooseWord(myId,"random","");
+    else sendToHost({type:"osChooseWord",mode:"random"});
+  });
+  var customForm=$("#osCustomForm");
+  if(customForm) customForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var input=$("#osCustomInput");
+    var text=Array.from((input.value||"").replace(/\s+/g,"")).slice(0,8).join("");
+    if(!text){
+      var note=$("#osChooseNote");
+      if(note){ note.textContent="先打一個題目，或用上面隨機抽好的題目。"; note.className="os-choose-note err"; }
+      input.focus();
+      return;
+    }
+    if(isHost) hostOsChooseWord(myId,"custom",text);
+    else sendToHost({type:"osChooseWord",mode:"custom",text:text});
+  });
   var giveUpBtn=$("#osGiveUpBtn");
   if(giveUpBtn) giveUpBtn.addEventListener("click",function(){
     if(isHost) hostOsReveal(null);
